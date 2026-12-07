@@ -1,0 +1,3229 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Specimen — AI Science Experiment Studio</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter Tight"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            background: 'hsl(var(--background))',
+            foreground: 'hsl(var(--foreground))',
+            card: 'hsl(var(--card))',
+            'card-foreground': 'hsl(var(--card-foreground))',
+            popover: 'hsl(var(--popover))',
+            'popover-foreground': 'hsl(var(--popover-foreground))',
+            primary: 'hsl(var(--primary))',
+            'primary-foreground': 'hsl(var(--primary-foreground))',
+            secondary: 'hsl(var(--secondary))',
+            'secondary-foreground': 'hsl(var(--secondary-foreground))',
+            muted: 'hsl(var(--muted))',
+            'muted-foreground': 'hsl(var(--muted-foreground))',
+            accent: 'hsl(var(--accent))',
+            'accent-foreground': 'hsl(var(--accent-foreground))',
+            destructive: 'hsl(var(--destructive))',
+            'destructive-foreground': 'hsl(var(--destructive-foreground))',
+            border: 'hsl(var(--border))',
+            input: 'hsl(var(--input))',
+            ring: 'hsl(var(--ring))',
+            'chart-1': 'hsl(var(--chart-1))',
+            'chart-2': 'hsl(var(--chart-2))',
+            'chart-3': 'hsl(var(--chart-3))',
+            'chart-4': 'hsl(var(--chart-4))',
+            'chart-5': 'hsl(var(--chart-5))',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --background: 225 40% 97%;
+      --foreground: 225 22% 11%;
+      --card: 0 0% 100%;
+      --card-foreground: 225 22% 11%;
+      --popover: 0 0% 100%;
+      --popover-foreground: 225 22% 11%;
+      --primary: 217 88% 45%;
+      --primary-foreground: 0 0% 100%;
+      --secondary: 222 32% 93%;
+      --secondary-foreground: 225 22% 15%;
+      --muted: 222 32% 93%;
+      --muted-foreground: 224 16% 34%;
+      --accent: 217 88% 45%;
+      --accent-foreground: 0 0% 100%;
+      --destructive: 0 75% 47%;
+      --destructive-foreground: 0 0% 100%;
+      --border: 222 24% 82%;
+      --input: 222 24% 80%;
+      --ring: 217 88% 45%;
+      --chart-1: 217 88% 45%;
+      --chart-2: 185 80% 34%;
+      --chart-3: 262 65% 50%;
+      --chart-4: 32 92% 42%;
+      --chart-5: 340 72% 48%;
+    }
+
+    html.dark {
+      --background: 225 19% 11%;
+      --foreground: 225 40% 98%;
+      --card: 224 19% 17%;
+      --card-foreground: 225 40% 98%;
+      --popover: 224 19% 17%;
+      --popover-foreground: 225 40% 98%;
+      --primary: 213 97% 78%;
+      --primary-foreground: 225 25% 11%;
+      --secondary: 223 21% 14%;
+      --secondary-foreground: 225 40% 96%;
+      --muted: 223 21% 14%;
+      --muted-foreground: 222 20% 74%;
+      --accent: 213 97% 78%;
+      --accent-foreground: 225 25% 11%;
+      --destructive: 0 84% 68%;
+      --destructive-foreground: 225 25% 11%;
+      --border: 227 20% 26%;
+      --input: 227 20% 26%;
+      --ring: 213 97% 78%;
+      --chart-1: 213 97% 78%;
+      --chart-2: 190 85% 62%;
+      --chart-3: 262 80% 78%;
+      --chart-4: 38 92% 68%;
+      --chart-5: 340 85% 74%;
+    }
+
+    .specimen-drift-bar {
+      background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--chart-2)) 38%, transparent 38.5%);
+      animation: specimenPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes specimenPulse {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.45; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .specimen-drift-bar { animation: none; }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+  
+  <!-- Three.js for interactive 3D Apparatus & Textile Weave Simulations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- jsPDF for PDF Lab Report Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- QRCode.js for Lab Sheet Sharing & PDF Embedding -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    // ============================================================================
+    // 1. SEED DATA & INITIAL TEMPLATES (TEXTILE + CORE SCIENCE)
+    // ============================================================================
+    const INITIAL_TEMPLATES = [
+      {
+        id: 'tmpl-textile-1',
+        name: 'Textile Fiber Burn & Polymer Identification Test',
+        prompt_text: 'Performing a controlled burn test on cotton, wool, polyester, and nylon fabric swatches to identify natural cellulose, protein, and synthetic thermoplastic polymers.',
+        requirements: ['Cotton Swatch (2x2 cm)', 'Wool Swatch (2x2 cm)', 'Polyester Swatch (2x2 cm)', 'Nylon Swatch (2x2 cm)', 'Metal Forceps', 'Alcohol Lamp / Bunsen Burner', 'Ceramic Dish with Water', 'Safety Goggles'],
+        procedure: [
+          'Put on safety goggles and tie back loose clothing; place a ceramic water dish directly beneath the flame.',
+          'Hold the 100% cotton swatch with metal forceps and approach the flame edge slowly.',
+          'Observe ignition speed, flame color, smoke odor (burning paper vs. burning hair vs. chemical sweet), and ash/bead residue.',
+          'Extinguish the sample in the water dish and repeat for wool, polyester, and nylon swatches.',
+          'Record thermal melting behavior and crush the cooled residue between forceps to classify fiber chemistry.'
+        ]
+      },
+      {
+        id: 'tmpl-textile-2',
+        name: 'Natural Mordant Dyeing on Scoured Cotton',
+        prompt_text: 'Testing how alum and iron mordants affect colorfastness and chromophore bonding when dyeing scoured cotton fabric with turmeric or onion skin extract.',
+        requirements: ['Scoured Unbleached Cotton Swatches', 'Potassium Aluminum Sulfate (Alum)', 'Ferrous Sulfate (Iron Mordant)', 'Turmeric or Red Onion Skins', 'Stainless Steel Dye Pot', 'Digital Scale', 'Thermometer', 'pH Strips'],
+        procedure: [
+          'Simmer 20g of onion skins or turmeric in 500 mL distilled water at 85°C for 30 minutes, then strain the dye bath.',
+          'Pre-mordant Swatch A in a 10% Weight-of-Fiber (WOF) alum solution at 70°C for 30 minutes; leave Swatch B unmordanted as control.',
+          'Submerge Swatch A, Swatch B, and Swatch C in the strained dye bath at 80°C for 45 minutes with gentle stirring.',
+          'Add 2% WOF ferrous sulfate to Swatch C during the final 10 minutes to observe iron saddening shifts.',
+          'Rinse all swatches in cool neutral-pH water until clear, air dry, and compare washfastness.'
+        ]
+      },
+      {
+        id: 'tmpl-1',
+        name: 'Elephant Toothpaste Exothermic Action',
+        prompt_text: 'Decomposition of hydrogen peroxide using potassium iodide or yeast catalyst to create massive foam elephant toothpaste.',
+        requirements: ['30% Hydrogen Peroxide', 'Dish Soap', 'Dry Yeast or Potassium Iodide', 'Warm Water', 'Graduated Cylinder', 'Food Coloring', 'Safety Goggles & Gloves'],
+        procedure: [
+          'Put on safety goggles and protective gloves.',
+          'Measure 50ml of hydrogen peroxide and pour into the flask/cylinder.',
+          'Add a squirt of dish soap and a few drops of food coloring, then swirl gently.',
+          'In a separate small cup, mix 1 tbsp dry yeast with 3 tbsp warm water for 30 seconds.',
+          'Pour yeast mixture directly into the cylinder and immediately stand back.'
+        ]
+      },
+      {
+        id: 'tmpl-2',
+        name: 'Starch Test on Photosynthetic Leaf',
+        prompt_text: 'Testing a variegated leaf for starch presence after light exposure using iodine solution.',
+        requirements: ['Green variegated leaf', 'Iodine solution', 'Ethanol / Methylated spirits', 'Beaker of water', 'Bunsen burner or hot plate', 'Petri dish', 'Forceps'],
+        procedure: [
+          'Boil leaf in water for 2 minutes to soften cell walls.',
+          'Turn off flame. Submerge leaf in a tube of warm ethanol for 10 mins to remove chlorophyll.',
+          'Rinse leaf in warm water to soften.',
+          'Spread flat in petri dish and drop 5-10 drops of iodine solution across the surface.',
+          'Observe color change (Blue-black indicates starch, brown/yellow indicates no starch).'
+        ]
+      }
+    ];
+
+    const INITIAL_EXPERIMENTS = [
+      {
+        id: 'exp-textile-101',
+        title: 'Capillary Wicking & Moisture Transport in Woven Textiles',
+        prompt_text: 'We suspended strips of 100% cotton plain weave, polyester microfiber, and nylon twill in dyed water to measure vertical capillary rise over 15 minutes.',
+        image_uri: null,
+        status: 'ready',
+        category: 'textile',
+        aim: 'To measure and compare vertical capillary wicking rates and moisture management across natural cellulosic and synthetic woven textile fabrics.',
+        requirements: ['100% Cotton Plain Weave Strip (2x15 cm)', 'Polyester Microfiber Strip (2x15 cm)', 'Nylon Twill Strip (2x15 cm)', 'Distilled Water with Methylene Blue Dye', 'Glass Beaker', 'Millimeter Ruler', 'Support Rod & Clips', 'Stopwatch'],
+        procedure: [
+          'Cut warp-aligned fabric strips (2 cm × 15 cm) from pre-conditioned cotton, polyester microfiber, and nylon twill.',
+          'Mark a baseline 1.5 cm from the bottom edge of each textile strip using a waterproof lab marker.',
+          'Suspend the strips vertically from a horizontal support rod so their bottom edges dip 1.5 cm into the dyed water bath.',
+          'Start the stopwatch immediately upon contact and record the height of the wet front (in mm) every 60 seconds for 15 minutes.',
+          'Calculate the wicking rate (mm/min) and compare pore capillary geometry between staple yarn and filament fibers.'
+        ],
+        alternative_methods: [
+          {
+            name: 'AATCC 197 Vertical Wicking Standard Method',
+            description: 'Conducts testing in a conditioned atmosphere (21°C ± 1°C, 65% ± 2% RH) along both warp and weft directions to determine directional anisotropy.'
+          },
+          {
+            name: 'Drop Absorbency Spread Test (AATCC 79)',
+            description: 'Measures the time in seconds for a calibrated 50 µL water droplet to completely disappear into tensioned fabric and records wet-spot diameter.'
+          }
+        ],
+        observation: 'Polyester microfiber exhibited rapid initial capillary climb (78 mm in 15 min) via inter-filament micro-channels, whereas 100% cotton showed slower initial rise (54 mm) but retained higher total water mass inside swollen cellulose lumens.',
+        conclusion: 'Yarn twist, fiber cross-sectional shape, and inter-fiber pore radius govern wicking velocity, while fiber hydrophilicity dictates total moisture absorption capacity.',
+        principle: 'Lucas-Washburn Equation: h² = (γ · r · cosθ · t) / (2η), where capillary height h depends on liquid surface tension (γ), effective pore radius (r), contact angle (θ), time (t), and viscosity (η).',
+        search_query: 'textile fabric capillary wicking test demo',
+        videos: [
+          {
+            title: 'Vertical Wicking Test for Performance Textiles',
+            url: 'https://www.youtube.com/results?search_query=vertical+wicking+test+textile+fabric',
+            platform: 'YouTube',
+            creator: 'Textile Testing Lab',
+            summary: 'Demonstration of warp and weft moisture transport measurements in woven and knitted fabrics.'
+          },
+          {
+            title: 'Natural vs Synthetic Fiber Burn & Microscopy Analysis',
+            url: 'https://www.youtube.com/results?search_query=textile+fiber+identification+burn+test',
+            platform: 'YouTube',
+            creator: 'Material Science Studio',
+            summary: 'Comparing cotton, wool, and polyester polymer behavior under thermal and optical testing.'
+          }
+        ],
+        illustration_url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="100%" height="100%"><rect width="500" height="400" fill="%23f8f6f0"/><text x="250" y="36" fill="%2318181b" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">TEXTILE LAB: CAPILLARY WICKING APPARATUS</text><line x1="90" y1="80" x2="410" y2="80" stroke="%2318181b" stroke-width="4"/><rect x="135" y="80" width="32" height="225" fill="%23ffffff" stroke="%2318181b" stroke-width="2"/><rect x="135" y="195" width="32" height="110" fill="%230284c7" opacity="0.65"/><rect x="234" y="80" width="32" height="225" fill="%23ffffff" stroke="%2318181b" stroke-width="2"/><rect x="234" y="145" width="32" height="160" fill="%230284c7" opacity="0.65"/><rect x="333" y="80" width="32" height="225" fill="%23ffffff" stroke="%2318181b" stroke-width="2"/><rect x="333" y="230" width="32" height="75" fill="%230284c7" opacity="0.65"/><rect x="105" y="275" width="290" height="65" rx="6" fill="%2338bdf8" fill-opacity="0.25" stroke="%2318181b" stroke-width="2.5"/><text x="151" y="70" fill="%2318181b" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">COTTON</text><text x="250" y="70" fill="%230d9488" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">MICROFIBER</text><text x="349" y="70" fill="%2318181b" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">NYLON</text><text x="250" y="370" fill="%2352525b" font-family="monospace" font-size="11" text-anchor="middle">FIG 1.1: Warp-Aligned Swatch Capillary Rise Comparison</text></svg>',
+        data_table: {
+          unit: 'mm',
+          rows: [
+            { label: '1 min', t1: 14, t2: 16, t3: 15 },
+            { label: '5 min', t1: 36, t2: 40, t3: 38 },
+            { label: '10 min', t1: 58, t2: 63, t3: 61 },
+            { label: '15 min', t1: 76, t2: 81, t3: 77 }
+          ]
+        },
+        rubric: {
+          enabled: true,
+          aim: 18,
+          apparatus: 19,
+          safety: 20,
+          analysis: 18,
+          conclusion: 19,
+          feedback: 'Excellent Lucas-Washburn correlation and clean warp/weft trial replicates.'
+        },
+        finalized: true,
+        pinned: true,
+        due_date: '2026-11-28',
+        error: null,
+        created_date: '2026-11-22T10:00:00.000Z'
+      },
+      {
+        id: 'exp-101',
+        title: 'Elephant Toothpaste Exothermic Catalytic Foam',
+        prompt_text: 'We mixed hydrogen peroxide, dish soap, food dye, and yeast. It erupted in a huge warm column of foam!',
+        image_uri: null,
+        status: 'ready',
+        category: 'chemistry',
+        aim: 'To observe the rapid catalytic decomposition of hydrogen peroxide into water and oxygen gas, creating exothermic trapped foam.',
+        requirements: ['30% Hydrogen Peroxide (H2O2)', 'Liquid Dish Soap', 'Dry Active Yeast', 'Warm Water', 'Food Coloring', 'Erlenmeyer Flask', 'Safety Tray'],
+        procedure: [
+          'Place the Erlenmeyer flask on the safety tray and wear protective eye gear.',
+          'Add 100 mL of hydrogen peroxide solution into the flask.',
+          'Add 10 mL of liquid dish soap and 5 drops of food coloring; swirl gently to mix.',
+          'Dissolve 1 packet of active dry yeast in 3 tablespoons of warm water in a separate beaker.',
+          'Pour the yeast mixture quickly into the flask and step back to record the expansion rate and temperature rise.'
+        ],
+        alternative_methods: [
+          {
+            name: 'Potassium Iodide (KI) Lab Grade Method',
+            description: 'Replaces biological yeast with 10 mL of 2M Potassium Iodide solution and 30% H2O2 for an instantaneous, high-temperature industrial foam geyser (requires fume hood & heavy PPE).'
+          },
+          {
+            name: 'Safe Classroom 6% Peroxide Method',
+            description: 'Uses 6% beauty-supply hydrogen peroxide with active dry yeast—completely safe for younger students to touch the warm foam afterward.'
+          }
+        ],
+        observation: 'Within 2 seconds of adding yeast, a dense pillar of colorful foam shot upward out of the flask neck. The outer surface of the flask felt noticeably warm to touch (exothermic rise of +18°C).',
+        conclusion: 'Yeast acts as a biological catalyst (catalase) that speeds up H2O2 decomposition. The trapped O2 gas forms soap bubbles, and heat generation proves the reaction is exothermic.',
+        principle: '2H₂O₂ (aq) → 2H₂O (l) + O₂ (g) + Heat. The catalyst lowers activation energy without being consumed. Soap traps the released oxygen gas into an expanding foam matrix.',
+        search_query: 'elephant toothpaste chemical reaction demo',
+        videos: [
+          {
+            title: 'World Record Elephant Toothpaste Experiment',
+            url: 'https://www.youtube.com/watch?v=p1U12T3iN8U',
+            platform: 'YouTube',
+            creator: 'Science Max',
+            summary: 'High energy demonstration scaling hydrogen peroxide catalysts in large outdoor cylinders.'
+          },
+          {
+            title: 'Exothermic Foam Chemistry Breakdown',
+            url: 'https://www.youtube.com/watch?v=Kou7ur5F_4c',
+            platform: 'YouTube',
+            creator: 'Periodic Videos',
+            summary: 'Detailed explanation of catalase enzyme activity on peroxide molecule bonds.'
+          }
+        ],
+        illustration_url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="100%" height="100%"><rect width="500" height="400" fill="%23f8f6f0"/><text x="250" y="38" fill="%2318181b" font-family="monospace" font-size="15" font-weight="bold" text-anchor="middle">APPARATUS: EXOTHERMIC FOAM CATALYSIS</text><path d="M 215 330 L 215 240 L 195 145 L 305 145 L 285 240 L 285 330 Z" fill="%23e0f2fe" stroke="%2318181b" stroke-width="3"/><path d="M 175 145 Q 250 25 325 145 Q 300 85 200 95 Z" fill="%230d9488" opacity="0.35" stroke="%230d9488" stroke-width="2"/><circle cx="240" cy="110" r="12" fill="%230d9488" opacity="0.6"/><circle cx="265" cy="85" r="16" fill="%23e11d48" opacity="0.6"/><circle cx="230" cy="65" r="20" fill="%230d9488" opacity="0.5"/><line x1="115" y1="205" x2="205" y2="205" stroke="%23e11d48" stroke-width="2" stroke-dasharray="4"/><text x="25" y="209" fill="%23e11d48" font-family="monospace" font-size="11" font-weight="bold">H2O2 + Soap</text><line x1="385" y1="90" x2="285" y2="90" stroke="%230d9488" stroke-width="2" stroke-dasharray="4"/><text x="392" y="94" fill="%230d9488" font-family="monospace" font-size="11" font-weight="bold">O2 Foam</text><text x="250" y="372" fill="%2352525b" font-family="monospace" font-size="11" text-anchor="middle">FIG 1.1: Erlenmeyer Flask &amp; Catalytic Gas Expansion</text></svg>',
+        finalized: true,
+        pinned: true,
+        due_date: '2026-11-20',
+        error: null,
+        created_date: '2026-11-01T10:00:00.000Z'
+      }
+    ];
+
+    // ============================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // ============================================================================
+    class AppState {
+      constructor() {
+        this.theme = this.load('specimen_theme', 'dark');
+        this.user = this.load('specimen_user', { email: 'student@lab.edu', name: 'Alex River', role: 'Student' });
+        this.accounts = this.load('specimen_accounts', [
+          { email: 'student@lab.edu', password: 'password123', name: 'Alex River', role: 'Student' },
+          { email: 'teacher@lab.edu', password: 'password123', name: 'Dr. Selam Tadesse', role: 'Teacher' }
+        ]);
+        this.slackWebhook = this.load('specimen_slack', '');
+        this.geminiApiKey = this.load('specimen_gemini_key', '');
+        this.experiments = this.load('specimen_experiments', INITIAL_EXPERIMENTS);
+        this.templates = this.load('specimen_templates', INITIAL_TEMPLATES);
+        
+        this.currentPath = '/';
+        this.authView = 'login'; // 'login' | 'register' | 'forgot' | 'reset'
+        this.authError = '';
+        this.menuOpen = false;
+        this.historyOpen = false;
+
+        // Composer & AI state
+        this.composerText = '';
+        this.composerImage = null; // data URL
+        this.composerImageSource = null; // 'upload' | 'camera' | 'screenshot'
+        this.isSubmitting = false;
+        this.aiIdeas = [];
+        this.loadingIdeas = false;
+
+        // Drawer & Page Filters
+        this.historySearch = '';
+        this.historyFilter = 'All';
+        this.pageHistorySearch = '';
+        this.editingId = null;
+        this.editTitle = '';
+
+        // Report interactive states
+        this.visualTab = 'diagram'; // 'diagram' | '3d'
+        this.weavePattern = 'plain'; // 'plain' | 'twill' | 'satin'
+        this.refinePromptText = '';
+        this.isRefining = false;
+        this.showDatePicker = false;
+        this.dueDateInput = '';
+        this.isPdfGenerating = false;
+        this.templateSaved = false;
+        this.researchingVideos = false;
+
+        this.applyTheme();
+      }
+
+      load(key, fallback) {
+        try {
+          const item = localStorage.getItem(key);
+          return item ? JSON.parse(item) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      save(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      applyTheme() {
+        if (this.theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      setTheme(newTheme) {
+        this.theme = newTheme;
+        this.save('specimen_theme', newTheme);
+        this.applyTheme();
+        render();
+      }
+
+      setUser(u) {
+        this.user = u;
+        this.authError = '';
+        this.save('specimen_user', u);
+        render();
+      }
+
+      saveAccounts(list) {
+        this.accounts = list;
+        this.save('specimen_accounts', list);
+      }
+
+      setSlackWebhook(url) {
+        this.slackWebhook = url;
+        this.save('specimen_slack', url);
+      }
+
+      setGeminiApiKey(key) {
+        this.geminiApiKey = key;
+        this.save('specimen_gemini_key', key);
+      }
+
+      setExperiments(list) {
+        this.experiments = list;
+        this.save('specimen_experiments', list);
+        render();
+      }
+
+      setTemplates(list) {
+        this.templates = list;
+        this.save('specimen_templates', list);
+        render();
+      }
+
+      navigate(path) {
+        this.currentPath = path;
+        this.menuOpen = false;
+        this.historyOpen = false;
+        this.visualTab = 'diagram';
+        this.templateSaved = false;
+        this.showDatePicker = false;
+        this.refinePromptText = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      }
+    }
+
+    const state = new AppState();
+
+    // ============================================================================
+    // 3. UTILITIES: TOAST, CAMERA, SCREENSHOT, SLACK
+    // ============================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-msg');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    let activeCameraStream = null;
+    async function openCameraModal() {
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('camera-video');
+      try {
+        activeCameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = activeCameraStream;
+        modal.classList.remove('hidden');
+      } catch (err) {
+        showToast('Camera unavailable or permission denied');
+      }
+    }
+
+    function closeCameraModal() {
+      const modal = document.getElementById('camera-modal');
+      if (activeCameraStream) {
+        activeCameraStream.getTracks().forEach(track => track.stop());
+        activeCameraStream = null;
+      }
+      modal.classList.add('hidden');
+    }
+
+    function snapCameraPhoto() {
+      const video = document.getElementById('camera-video');
+      if (!video || !video.videoWidth) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      state.composerImage = canvas.toDataURL('image/jpeg', 0.85);
+      state.composerImageSource = 'camera';
+      closeCameraModal();
+      showToast('Camera photo attached!');
+      render();
+    }
+
+    async function captureScreenshot() {
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        await video.play();
+        await new Promise(r => setTimeout(r, 250));
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        stream.getTracks().forEach(t => t.stop());
+        state.composerImage = canvas.toDataURL('image/png');
+        state.composerImageSource = 'screenshot';
+        showToast('Screenshot captured & attached!');
+        render();
+      } catch (err) {
+        showToast('Screen capture cancelled or blocked by browser');
+      }
+    }
+
+    function sendSlackNotification(exp) {
+      if (!state.slackWebhook) return;
+      try {
+        fetch(state.slackWebhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: `*${exp.title}* — experiment report finalized\n*Aim:* ${exp.aim}\n*Conclusion:* ${exp.conclusion}`
+          }),
+          mode: 'no-cors'
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    // ============================================================================
+    // 4. INTERACTIVE THREE.JS 3D LABORATORY & TEXTILE WEAVE VIEWER
+    // ============================================================================
+    let currentThreeAnimId = null;
+    function init3DViewer(containerId, category = 'chemistry') {
+      const container = document.getElementById(containerId);
+      if (!container || typeof THREE === 'undefined') return;
+
+      if (currentThreeAnimId) {
+        cancelAnimationFrame(currentThreeAnimId);
+        currentThreeAnimId = null;
+      }
+
+      container.innerHTML = '';
+      const width = container.clientWidth || 420;
+      const height = container.clientHeight || 420;
+
+      const scene = new THREE.Scene();
+      const isDark = state.theme === 'dark';
+      scene.background = new THREE.Color(isDark ? 0x161922 : 0xf4f6fa);
+
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.set(0, 2.4, 5.4);
+      camera.lookAt(0, 0.4, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+      const dirLight = new THREE.DirectionalLight(0x93c5fd, 1.1);
+      dirLight.position.set(4, 7, 5);
+      scene.add(dirLight);
+      const rimLight = new THREE.DirectionalLight(0xf43f5e, 0.45);
+      rimLight.position.set(-4, 3, -4);
+      scene.add(rimLight);
+
+      // Grid base
+      const grid = new THREE.GridHelper(6, 12, isDark ? 0x334155 : 0xcbd5e1, isDark ? 0x1e293b : 0xe2e8f0);
+      grid.position.y = -1.2;
+      scene.add(grid);
+
+      const labGroup = new THREE.Group();
+      scene.add(labGroup);
+
+      // Build Apparatus based on experiment category
+      const particles = [];
+      if (category === 'textile') {
+        // Woven Textile Warp & Weft Interlacing 3D Microstructure (supports Plain, Twill, Satin)
+        const warpMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.45, metalness: 0.1 });
+        const weftMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.45, metalness: 0.1 });
+        const count = 7;
+        const spacing = 0.52;
+        const offset = ((count - 1) * spacing) / 2;
+        const pattern = state.weavePattern || 'plain';
+
+        const getOverUnder = (warpIdx, weftIdx) => {
+          if (pattern === 'twill') {
+            return ((warpIdx + weftIdx) % 3 === 0) ? 1 : -1;
+          }
+          if (pattern === 'satin') {
+            return ((warpIdx * 2 + weftIdx) % 5 === 0) ? 1 : -1;
+          }
+          return ((warpIdx + weftIdx) % 2 === 0) ? 1 : -1;
+        };
+
+        // Warp yarns (along Z)
+        for (let i = 0; i < count; i++) {
+          const points = [];
+          const x = i * spacing - offset;
+          for (let j = 0; j < count; j++) {
+            const z = j * spacing - offset;
+            const y = getOverUnder(i, j) * 0.14 + 0.3;
+            points.push(new THREE.Vector3(x, y, z));
+          }
+          const curve = new THREE.CatmullRomCurve3(points);
+          const geo = new THREE.TubeGeometry(curve, 48, 0.105, 12, false);
+          labGroup.add(new THREE.Mesh(geo, warpMat));
+        }
+
+        // Weft yarns (along X)
+        for (let j = 0; j < count; j++) {
+          const points = [];
+          const z = j * spacing - offset;
+          for (let i = 0; i < count; i++) {
+            const x = i * spacing - offset;
+            const y = -getOverUnder(i, j) * 0.14 + 0.3;
+            points.push(new THREE.Vector3(x, y, z));
+          }
+          const curve = new THREE.CatmullRomCurve3(points);
+          const geo = new THREE.TubeGeometry(curve, 48, 0.105, 12, false);
+          labGroup.add(new THREE.Mesh(geo, weftMat));
+        }
+      } else if (category === 'physics') {
+        // Optical Prism & Spectrum Beams
+        const prismGeo = new THREE.CylinderGeometry(1.1, 1.1, 1.8, 3);
+        const prismMat = new THREE.MeshPhysicalMaterial({
+          color: 0x93c5fd, transparent: true, opacity: 0.55, roughness: 0.1, metalness: 0.1
+        });
+        const prism = new THREE.Mesh(prismGeo, prismMat);
+        prism.position.y = 0.2;
+        labGroup.add(prism);
+
+        const colors = [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6, 0xa855f7];
+        colors.forEach((col, i) => {
+          const beamGeo = new THREE.CylinderGeometry(0.03, 0.03, 2.4, 8);
+          const beamMat = new THREE.MeshBasicMaterial({ color: col });
+          const beam = new THREE.Mesh(beamGeo, beamMat);
+          beam.position.set(1.3, 0.4 - i * 0.14, 0);
+          beam.rotation.z = Math.PI / 2.4 - i * 0.06;
+          labGroup.add(beam);
+        });
+      } else if (category === 'biology') {
+        // Double Helix DNA / Cellular Structure
+        for (let i = 0; i < 16; i++) {
+          const angle = i * 0.45;
+          const y = (i - 7.5) * 0.22 + 0.3;
+          const s1 = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 16, 16),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8 })
+          );
+          s1.position.set(Math.cos(angle) * 0.9, y, Math.sin(angle) * 0.9);
+          const s2 = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 16, 16),
+            new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+          );
+          s2.position.set(-Math.cos(angle) * 0.9, y, -Math.sin(angle) * 0.9);
+          labGroup.add(s1, s2);
+        }
+      } else {
+        // Chemistry Erlenmeyer Flask + Rising Reaction Bubbles
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe0f2fe, transparent: true, opacity: 0.35, roughness: 0.1
+        });
+        const bodyGeo = new THREE.CylinderGeometry(0.45, 1.25, 1.8, 32, 1, true);
+        const bodyMesh = new THREE.Mesh(bodyGeo, glassMat);
+        bodyMesh.position.y = -0.1;
+        labGroup.add(bodyMesh);
+
+        const neckGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.8, 32, 1, true);
+        const neckMesh = new THREE.Mesh(neckGeo, glassMat);
+        neckMesh.position.y = 1.2;
+        labGroup.add(neckMesh);
+
+        // Liquid inside
+        const liqGeo = new THREE.CylinderGeometry(0.75, 1.2, 0.9, 32);
+        const liqMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.8 });
+        const liqMesh = new THREE.Mesh(liqGeo, liqMat);
+        liqMesh.position.y = -0.52;
+        labGroup.add(liqMesh);
+
+        // Rising foam/gas spheres
+        for (let i = 0; i < 22; i++) {
+          const b = new THREE.Mesh(
+            new THREE.SphereGeometry(0.08 + Math.random() * 0.1, 12, 12),
+            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x93c5fd : 0x34d399 })
+          );
+          b.position.set((Math.random() - 0.5) * 0.7, -0.3 + Math.random() * 2.1, (Math.random() - 0.5) * 0.7);
+          b.userData = { speed: 0.01 + Math.random() * 0.015 };
+          particles.push(b);
+          labGroup.add(b);
+        }
+      }
+
+      // Mouse & Touch Orbit Interaction
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+
+      const onDown = (clientX, clientY) => { isDragging = true; prevX = clientX; prevY = clientY; };
+      const onMove = (clientX, clientY) => {
+        if (!isDragging) return;
+        labGroup.rotation.y += (clientX - prevX) * 0.01;
+        labGroup.rotation.x += (clientY - prevY) * 0.01;
+        prevX = clientX;
+        prevY = clientY;
+      };
+      const onUp = () => { isDragging = false; };
+
+      renderer.domElement.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      renderer.domElement.addEventListener('touchstart', e => {
+        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchmove', e => {
+        if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchend', onUp);
+
+      // Resize observer so 3D canvas stays sharp
+      const handleResize = () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      };
+      window.addEventListener('resize', handleResize);
+
+      function animate() {
+        currentThreeAnimId = requestAnimationFrame(animate);
+        if (!isDragging) {
+          labGroup.rotation.y += 0.005;
+        }
+        particles.forEach(p => {
+          p.position.y += p.userData.speed;
+          if (p.position.y > 2.0) p.position.y = -0.3;
+        });
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // ============================================================================
+    // 5. LIVE AI PIPELINE (GEMINI MULTIMODAL + IMAGE + SEARCH + OFFLINE FALLBACK)
+    // ============================================================================
+    async function fetchWithRetry(url, options, retries = 2) {
+      for (let i = 0; i <= retries; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          if (i === retries) throw err;
+          await new Promise(r => setTimeout(r, 800 * Math.pow(2, i)));
+        }
+      }
+    }
+
+    async function generateAIExperimentReport(promptText, imageDataUrl, onProgress) {
+      const apiKey = (state.geminiApiKey || "").trim();
+      onProgress("Understanding your experiment…");
+
+      const systemInstruction = `You are Specimen, an expert science & textile-engineering lab assistant for students and teachers.
+Analyze the user's experiment description, topic fragment, or attached photo/screenshot.
+Return ONLY valid JSON matching this exact schema:
+{
+  "title": "Short scientific title",
+  "category": "textile" | "chemistry" | "physics" | "biology",
+  "aim": "Clear objective of the experiment",
+  "requirements": ["material 1", "material 2"],
+  "procedure": ["Step 1...", "Step 2..."],
+  "alternative_methods": [
+    { "name": "Method Name (e.g. AATCC/ISO Standard vs Classroom Safe)", "description": "How this alternative method works and when to use it." }
+  ],
+  "observation": "Expected or recorded observable results",
+  "conclusion": "Concise scientific verdict",
+  "principle": "Underlying scientific equation or mechanism",
+  "search_query": "3-6 word search query for demonstration videos",
+  "videos": [
+    {
+      "title": "Video title",
+      "url": "https://www.youtube.com/results?search_query=...",
+      "platform": "YouTube",
+      "creator": "Channel name",
+      "summary": "One-line summary"
+    }
+  ]
+}`;
+
+      const parts = [
+        { text: `${systemInstruction}\n\nUser Experiment Input: """${promptText || "Analyze the attached laboratory setup, textile sample, or experiment diagram."}"""` }
+      ];
+
+      if (imageDataUrl && imageDataUrl.includes(',')) {
+        const [meta, base64Data] = imageDataUrl.split(',');
+        const mimeType = meta.match(/:(.*?);/)?.[1] || 'image/jpeg';
+        parts.push({ inlineData: { mimeType, data: base64Data } });
+      }
+
+      let parsedData = null;
+      let usedLiveAI = false;
+
+      try {
+        const textUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const textRes = await fetchWithRetry(textUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            tools: [{ google_search: {} }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        const rawText = textRes?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) {
+          const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          parsedData = JSON.parse(cleaned);
+          usedLiveAI = true;
+        }
+      } catch (e) {
+        // Fallback if running on static host without API key configured
+      }
+
+      if (!parsedData) {
+        await new Promise(r => setTimeout(r, 700));
+        parsedData = buildLocalFallbackReport(promptText, Boolean(imageDataUrl));
+      }
+
+      onProgress("Drawing the diagram…");
+      let illustrationUrl = null;
+
+      try {
+        const imgPrompt = `A clean, elegant educational science infographic diagram illustrating the experiment "${parsedData.title}". Show labeled apparatus (${(parsedData.requirements || []).slice(0, 5).join(', ')}) and key result: ${parsedData.observation}. Flat vector textbook style, warm off-white background, ink-black line work with subtle vermilion and teal accents, clean arrows, no clutter.`;
+        const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+        const imgRes = await fetchWithRetry(imgUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: imgPrompt }] }]
+          })
+        });
+
+        const imgPart = imgRes?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (imgPart?.inlineData?.data) {
+          illustrationUrl = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+        }
+      } catch (e) {
+        // Fallback to custom generated SVG technical schematic
+      }
+
+      if (!illustrationUrl) {
+        illustrationUrl = buildCustomSvgDiagram(parsedData);
+      }
+
+      onProgress("Searching platforms for demos…");
+      await new Promise(r => setTimeout(r, 350));
+
+      onProgress("Writing up the experiment…");
+      await new Promise(r => setTimeout(r, 300));
+
+      return {
+        ...parsedData,
+        ai_mode: usedLiveAI ? 'live' : 'studio',
+        illustration_url: illustrationUrl
+      };
+    }
+
+    function buildLocalFallbackReport(promptText, hasImage) {
+      const p = (promptText || '').toLowerCase();
+      if (p.includes('textile') || p.includes('fabric') || p.includes('cotton') || p.includes('wool') || p.includes('polyester') || p.includes('dye') || p.includes('yarn') || p.includes('weave') || p.includes('fiber')) {
+        return {
+          title: promptText.trim() ? promptText.slice(0, 58) : 'Textile Fiber & Weave Analysis',
+          category: 'textile',
+          aim: 'To evaluate physical, chemical, and structural performance of textile fibers and woven fabric constructions under controlled testing.',
+          requirements: ['Standard Woven Fabric Swatches (10x10 cm)', 'Digital GSM Balance', 'Pick Glass / Stereo Microscope', 'Distilled Water & Non-Ionic Detergent', 'Forceps & Glass Beaker', 'Thermometer'],
+          procedure: [
+            'Condition fabric swatches in a standard atmosphere (21°C ± 1°C, 65% ± 2% RH) before testing.',
+            'Count warp ends per inch (EPI) and weft picks per inch (PPI) using an optical pick glass.',
+            'Submerge weighed swatches in the test solution at controlled temperature and agitation for 30 minutes.',
+            'Rinse, blot excess moisture, and measure dimensional stability, tensile recovery, or dye uptake.',
+            'Compare natural cellulosic/protein fibers against synthetic thermoplastic filaments.'
+          ],
+          alternative_methods: [
+            {
+              name: 'ISO / AATCC Standard Instrumental Method',
+              description: 'Uses calibrated tensile testers, Crockmeters, or spectrophotometers (CIELAB ΔE) for industrial textile quality assurance.'
+            },
+            {
+              name: 'Classroom Swatch & Pick-Glass Method',
+              description: 'Uses manual yarn unraveling, burn-residue inspection, and visual grayscale grading for rapid school lab analysis.'
+            }
+          ],
+          observation: 'Tightly twisted warp yarns and higher thread density reduced pilling and dimensional shrinkage, while natural fibers showed higher moisture regain than synthetic filaments.',
+          conclusion: 'Fiber polymer chemistry and weave interlacing geometry directly govern fabric durability, moisture transport, and dye affinity.',
+          principle: 'Hydrogen bonding in cellulose/keratin vs. hydrophobic crystalline domains in polyester/polyamide determines moisture regain, thermal glass transition (Tg), and chromophore fixation.',
+          search_query: 'textile engineering fabric testing lab experiment',
+          videos: [
+            {
+              title: 'Textile Fiber Testing & Weave Structure Analysis',
+              url: 'https://www.youtube.com/results?search_query=textile+fiber+testing+weave+analysis+lab',
+              platform: 'YouTube',
+              creator: 'Textile Engineering Studio',
+              summary: 'Laboratory walkthrough of warp/weft geometry, burn identification, and tensile strength.'
+            }
+          ]
+        };
+      }
+      if (p.includes('lava') || p.includes('oil') || p.includes('density')) {
+        return {
+          title: 'Immiscible Liquid Density & CO₂ Convection Column',
+          category: 'chemistry',
+          aim: 'To demonstrate density stratification and gas-driven buoyancy convection between polar and nonpolar fluids.',
+          requirements: ['Vegetable Oil (300 mL)', 'Distilled Water (100 mL)', 'Food Coloring', 'Effervescent Tablets', 'Tall Glass Cylinder'],
+          procedure: [
+            'Pour 100 mL of water into the tall glass cylinder and tint with 8 drops of food coloring.',
+            'Slowly pour 300 mL of vegetable oil down the cylinder wall so it floats cleanly above the water.',
+            'Drop half an effervescent tablet into the cylinder and observe bubble nucleation at the bottom.',
+            'Measure droplet ascent and descent cycle times across the oil-water interface.'
+          ],
+          alternative_methods: [
+            {
+              name: 'Effervescent Chemical Convection Method',
+              description: 'Uses sodium bicarbonate + citric acid tablets to generate CO₂ bubbles at room temperature.'
+            },
+            {
+              name: 'Thermal Density Convection Method',
+              description: 'Uses a low-wattage base lamp to warm colored wax, reducing its density below the surrounding clear fluid.'
+            }
+          ],
+          observation: 'Colored water droplets ascended rapidly with attached CO₂ bubbles, released gas at the surface, and sank back through the oil.',
+          conclusion: 'Polarity prevents mixing while transient gas attachment lowers effective droplet density below 0.92 g/cm³.',
+          principle: 'Archimedes Principle (F_b = ρ·V·g) combined with hydrophobic-hydrophilic intermolecular repulsion.',
+          search_query: 'lava lamp oil water density experiment',
+          videos: [
+            {
+              title: 'Density & Polarity Lava Lamp Lab Demonstration',
+              url: 'https://www.youtube.com/results?search_query=diy+lava+lamp+science+experiment',
+              platform: 'YouTube',
+              creator: 'ChemLab Demos',
+              summary: 'Visual demonstration of fluid density and gas-assisted buoyancy.'
+            }
+          ]
+        };
+      }
+      if (p.includes('prism') || p.includes('light') || p.includes('refract') || p.includes('optic')) {
+        return {
+          title: 'Optical Dispersion & Refractive Index Spectrometry',
+          category: 'physics',
+          aim: 'To measure wavelength-dependent refraction of polychromatic light through an equilateral glass prism.',
+          requirements: ['Equilateral Crown Glass Prism', 'Collimated White Light Source', 'Slit Aperture', 'Protractor Sheet', 'White Projection Screen'],
+          procedure: [
+            'Place the prism centered on a degree-marked protractor sheet.',
+            'Direct a narrow collimated white beam onto one refracting face at a 45° angle of incidence.',
+            'Rotate the prism slightly to locate the angle of minimum deviation (δ_min).',
+            'Record the angular spread between red (700 nm) and violet (400 nm) spectral bands on the screen.'
+          ],
+          alternative_methods: [
+            {
+              name: 'Snell’s Law Laser Ray-Tracing Method',
+              description: 'Uses monochromatic red (650 nm) and green (532 nm) diode lasers for high-precision refractive index calculation.'
+            },
+            {
+              name: 'Diffraction Grating Spectrometer Method',
+              description: 'Uses a 600 lines/mm transmission grating to separate spectral lines linearly by wavelength.'
+            }
+          ],
+          observation: 'White light split into a continuous visible spectrum, with violet light bending more sharply than red light.',
+          conclusion: 'Shorter wavelengths experience a higher refractive index in glass, producing angular chromatic dispersion.',
+          principle: 'Snell’s Law: n₁ sinθ₁ = n₂(λ) sinθ₂, governed by Cauchy’s dispersion relation n(λ) = A + B/λ².',
+          search_query: 'light refraction prism dispersion physics experiment',
+          videos: [
+            {
+              title: 'Light Dispersion Through a Glass Prism',
+              url: 'https://www.youtube.com/results?search_query=prism+light+dispersion+physics+lab',
+              platform: 'YouTube',
+              creator: 'Physics Visualized',
+              summary: 'Step-by-step measurement of angles of incidence and minimum deviation.'
+            }
+          ]
+        };
+      }
+      if (p.includes('dna') || p.includes('leaf') || p.includes('starch') || p.includes('cell') || p.includes('osmosis')) {
+        return {
+          title: 'Photosynthetic Starch Localization & Chlorophyll Extraction',
+          category: 'biology',
+          aim: 'To verify that light-exposed chlorophyll regions synthesize stored amylose starch in plant leaves.',
+          requirements: ['Variegated Plant Leaf', '95% Ethanol', 'Iodine-Potassium Iodide Solution', '250 mL Beaker', 'Hot Plate', 'Petri Dish & Forceps'],
+          procedure: [
+            'Boil a freshly picked variegated leaf in distilled water for 2 minutes to lyse cell membranes.',
+            'Transfer the leaf into a tube of warm ethanol in a water bath until green chlorophyll dissolves completely.',
+            'Rinse the decolorized leaf in warm water and spread flat inside a glass petri dish.',
+            'Flood the leaf surface with iodine solution and observe staining after 2 minutes.'
+          ],
+          alternative_methods: [
+            {
+              name: 'Light-Mask Foil Stencil Method',
+              description: 'Covers half of a single green leaf with aluminum foil for 48 hours prior to testing to isolate light dependency.'
+            },
+            {
+              name: 'Quantitative Colorimetric Spectrophotometry',
+              description: 'Homogenizes leaf tissue and measures absorbance at 580 nm after iodine complexation.'
+            }
+          ],
+          observation: 'Previously green leaf zones stained deep blue-black, whereas non-chlorophyll white margins remained amber-brown.',
+          conclusion: 'Photosynthetic starch synthesis occurs strictly in chloroplast-containing tissues exposed to light.',
+          principle: '6CO₂ + 6H₂O + hv → C₆H₁₂O₆ + 6O₂; glucose polymerizes into helical amylose chains that trap triiodide (I₃⁻) ions.',
+          search_query: 'leaf starch test iodine photosynthesis biology',
+          videos: [
+            {
+              title: 'Testing a Leaf for Starch — Biology Practical',
+              url: 'https://www.youtube.com/results?search_query=testing+a+leaf+for+starch+biology+practical',
+              platform: 'YouTube',
+              creator: 'BioLab Academy',
+              summary: 'Safe ethanol bath decolorization and iodine starch staining procedure.'
+            }
+          ]
+        };
+      }
+
+      return {
+        title: hasImage && !promptText.trim()
+          ? 'Visual Lab Setup Analysis & Experimental Protocol'
+          : (promptText.trim().slice(0, 58) || 'Controlled Scientific Investigation'),
+        category: 'chemistry',
+        aim: 'To systematically investigate the physical and chemical transformations of the described system under controlled variables.',
+        requirements: ['Graduated Glass Beaker (250 mL)', 'Digital Thermometer', 'Analytical Balance', 'Distilled Water', 'Pipette & Stirring Rod', 'Safety Goggles & Gloves'],
+        procedure: [
+          'Inspect all glassware and calibrate measuring instruments prior to adding reagents.',
+          'Measure baseline mass, volume, and ambient temperature of the starting materials.',
+          'Combine reactants incrementally while recording time-stamped physical changes.',
+          'Repeat across three trials to confirm reproducibility and calculate mean yield.'
+        ],
+        alternative_methods: [
+          {
+            name: 'Standard Volumetric Bench Method',
+            description: 'Uses manual graduated cylinders, stopwatches, and visual indicators for direct classroom observation.'
+          },
+          {
+            name: 'Digital Sensor-Logged Method',
+            description: 'Pairs USB temperature/pH probes to log continuous real-time reaction curves.'
+          }
+        ],
+        observation: 'Measurable phase and thermal shifts occurred upon mixing, reaching steady-state equilibrium within 90 seconds.',
+        conclusion: 'Experimental results confirm predictable conservation of mass and kinetic rate dependence on reactant concentration.',
+        principle: 'Collision Theory & Conservation of Mass: reaction rate increases proportionally with effective molecular collision frequency.',
+        search_query: (promptText.trim() || 'science lab experiment').slice(0, 40) + ' demo',
+        videos: [
+          {
+            title: `${(promptText.trim() || 'Science Experiment').slice(0, 36)} — Lab Demonstration`,
+            url: `https://www.youtube.com/results?search_query=${encodeURIComponent(promptText.trim() || 'science lab demonstration')}`,
+            platform: 'YouTube',
+            creator: 'Specimen Science Channel',
+            summary: 'Step-by-step experimental setup, safety checks, and theoretical walkthrough.'
+          }
+        ]
+      };
+    }
+
+    function buildCustomSvgDiagram(data) {
+      const titleSafe = (data.title || 'EXPERIMENT SCHEMATIC').toUpperCase().slice(0, 36).replace(/[<>&'"]/g, '');
+      const mat1 = ((data.requirements && data.requirements[0]) || 'Primary Reagent').slice(0, 22).replace(/[<>&'"]/g, '');
+      const mat2 = ((data.requirements && data.requirements[1]) || 'Reaction Vessel').slice(0, 22).replace(/[<>&'"]/g, '');
+      return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 400" width="100%" height="100%"><rect width="500" height="400" fill="%23f8f6f0"/><text x="250" y="36" fill="%2318181b" font-family="monospace" font-size="14" font-weight="bold" text-anchor="middle">${titleSafe}</text><rect x="65" y="68" width="370" height="255" rx="14" fill="%23ffffff" stroke="%2318181b" stroke-width="2"/><circle cx="165" cy="195" r="46" fill="%230d9488" fill-opacity="0.18" stroke="%230d9488" stroke-width="2.5"/><rect x="275" y="140" width="110" height="110" rx="10" fill="%23e11d48" fill-opacity="0.14" stroke="%23e11d48" stroke-width="2.5"/><line x1="211" y1="195" x2="270" y2="195" stroke="%2318181b" stroke-width="2.5" stroke-dasharray="5"/><polygon points="272,195 263,190 263,200" fill="%2318181b"/><text x="165" y="264" fill="%2318181b" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">${mat1}</text><text x="330" y="272" fill="%2318181b" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">${mat2}</text><text x="250" y="362" fill="%2352525b" font-family="monospace" font-size="11" text-anchor="middle">FIG 1.1: Apparatus Setup &amp; Controlled Reaction Flow</text></svg>`;
+    }
+
+    // ============================================================================
+    // 6. PDF EXPORT (jsPDF + RUBRIC + QR CODE) & CSV EXPORT
+    // ============================================================================
+    function computeRowStats(row) {
+      const vals = [Number(row.t1) || 0, Number(row.t2) || 0, Number(row.t3) || 0];
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const variance = vals.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / vals.length;
+      const sd = Math.sqrt(variance);
+      return { mean: mean.toFixed(2), sd: sd.toFixed(2) };
+    }
+
+    function exportExperimentCSV(exp) {
+      const table = exp.data_table || { unit: 'units', rows: [] };
+      const lines = [
+        [`"Specimen Lab Data: ${exp.title.replace(/"/g, '""')}"`],
+        [`"Parameter / Time"`, `"Trial 1 (${table.unit})"`, `"Trial 2 (${table.unit})"`, `"Trial 3 (${table.unit})"`, `"Mean (${table.unit})"`, `"Std Dev (SD)"`].join(',')
+      ];
+      table.rows.forEach(r => {
+        const stats = computeRowStats(r);
+        lines.push([`"${(r.label || '').replace(/"/g, '""')}"`, r.t1, r.t2, r.t3, stats.mean, stats.sd].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${exp.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}_data.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Measurement data exported as CSV!');
+    }
+
+    function generateQrDataUrl(text) {
+      try {
+        if (typeof QRCode === 'undefined') return null;
+        const holder = document.createElement('div');
+        new QRCode(holder, { text, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+        const canvas = holder.querySelector('canvas');
+        if (canvas) return canvas.toDataURL('image/png');
+        const img = holder.querySelector('img');
+        return img ? img.src : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function generatePDF(exp) {
+      if (!window.jspdf) {
+        showToast('PDF engine still loading, please retry in a second.');
+        return;
+      }
+      state.isPdfGenerating = true;
+      render();
+
+      setTimeout(() => {
+        try {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+          const margin = 56;
+          let y = margin;
+
+          // Generate QR Code for digital 3D & video companion
+          const shareLink = `${window.location.origin || 'https://specimen.studio'}/?exp=${encodeURIComponent(exp.id)}`;
+          const qrDataUrl = generateQrDataUrl(shareLink);
+          if (qrDataUrl) {
+            doc.addImage(qrDataUrl, 'PNG', 595 - margin - 68, margin - 8, 68, 68);
+            doc.setFont('times', 'italic');
+            doc.setFontSize(7.5);
+            doc.setTextColor(110);
+            doc.text('Scan for 3D & Videos', 595 - margin - 34, margin + 68, { align: 'center' });
+          }
+
+          doc.setFont('times', 'bold');
+          doc.setFontSize(22);
+          doc.setTextColor(20);
+          const titleLines = doc.splitTextToSize(exp.title, 405);
+          doc.text(titleLines, margin, y);
+          y += titleLines.length * 26 + 6;
+
+          doc.setFont('times', 'italic');
+          doc.setFontSize(10);
+          doc.setTextColor(110);
+          doc.text(`My Experiments · Lab Report · ${new Date().toLocaleDateString()}`, margin, y);
+          y += 34;
+
+          const sections = [
+            { title: 'AIM', content: exp.aim },
+            { title: 'REQUIREMENTS', list: exp.requirements },
+            { title: 'PROCEDURE', list: exp.procedure, numbered: true },
+            { title: 'ALTERNATIVE METHODS', list: (exp.alternative_methods || []).map(m => `${m.name}: ${m.description}`) },
+            { title: 'OBSERVATION', content: exp.observation },
+            { title: 'CONCLUSION', content: exp.conclusion },
+            { title: 'SCIENTIFIC PRINCIPLE', content: exp.principle }
+          ];
+
+          sections.forEach(sec => {
+            if (y > 740) { doc.addPage(); y = margin; }
+            doc.setFont('times', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(200, 50, 50);
+            doc.text(sec.title, margin, y);
+            y += 6;
+            doc.setDrawColor(200);
+            doc.line(margin, y, 595 - margin, y);
+            y += 16;
+
+            doc.setFont('times', 'normal');
+            doc.setFontSize(11.5);
+            doc.setTextColor(30);
+
+            if (sec.content) {
+              const lines = doc.splitTextToSize(sec.content, 480);
+              doc.text(lines, margin, y);
+              y += lines.length * 16 + 12;
+            } else if (sec.list && sec.list.length > 0) {
+              sec.list.forEach((item, i) => {
+                if (y > 760) { doc.addPage(); y = margin; }
+                const prefix = sec.numbered ? `${i + 1}. ` : '• ';
+                const lines = doc.splitTextToSize(prefix + item, 465);
+                doc.text(lines, margin + 10, y);
+                y += lines.length * 15.5;
+              });
+              y += 12;
+            }
+          });
+
+          // Multi-Trial Data Table in PDF if rows exist
+          if (exp.data_table && exp.data_table.rows && exp.data_table.rows.length > 0) {
+            if (y > 660) { doc.addPage(); y = margin; }
+            doc.setFont('times', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(200, 50, 50);
+            doc.text(`EXPERIMENTAL DATA TABLE (${exp.data_table.unit || 'units'})`, margin, y);
+            y += 6;
+            doc.setDrawColor(200);
+            doc.line(margin, y, 595 - margin, y);
+            y += 16;
+
+            doc.setFont('times', 'bold');
+            doc.setFontSize(10);
+            doc.setTextColor(40);
+            doc.text('Point / Sample', margin, y);
+            doc.text('Trial 1', margin + 150, y);
+            doc.text('Trial 2', margin + 215, y);
+            doc.text('Trial 3', margin + 280, y);
+            doc.text('Mean', margin + 350, y);
+            doc.text('Std Dev', margin + 420, y);
+            y += 14;
+
+            doc.setFont('times', 'normal');
+            exp.data_table.rows.forEach(r => {
+              if (y > 760) { doc.addPage(); y = margin; }
+              const st = computeRowStats(r);
+              doc.text(String(r.label || '').slice(0, 22), margin, y);
+              doc.text(String(r.t1), margin + 150, y);
+              doc.text(String(r.t2), margin + 215, y);
+              doc.text(String(r.t3), margin + 280, y);
+              doc.text(st.mean, margin + 350, y);
+              doc.text(`±${st.sd}`, margin + 420, y);
+              y += 15;
+            });
+            y += 14;
+          }
+
+          // Teacher Rubric Scorecard in PDF if enabled
+          if (exp.rubric && exp.rubric.enabled) {
+            if (y > 650) { doc.addPage(); y = margin; }
+            const r = exp.rubric;
+            const total = (Number(r.aim)||0) + (Number(r.apparatus)||0) + (Number(r.safety)||0) + (Number(r.analysis)||0) + (Number(r.conclusion)||0);
+            doc.setFont('times', 'bold');
+            doc.setFontSize(12);
+            doc.setTextColor(13, 148, 136);
+            doc.text(`TEACHER RUBRIC EVALUATION — TOTAL SCORE: ${total} / 100`, margin, y);
+            y += 6;
+            doc.setDrawColor(13, 148, 136);
+            doc.line(margin, y, 595 - margin, y);
+            y += 16;
+
+            doc.setFont('times', 'normal');
+            doc.setFontSize(10.5);
+            doc.setTextColor(30);
+            doc.text(`Aim: ${r.aim}/20   |   Apparatus: ${r.apparatus}/20   |   Safety: ${r.safety}/20   |   Analysis: ${r.analysis}/20   |   Conclusion: ${r.conclusion}/20`, margin, y);
+            y += 18;
+            if (r.feedback) {
+              const fbLines = doc.splitTextToSize(`Instructor Feedback: ${r.feedback}`, 480);
+              doc.setFont('times', 'italic');
+              doc.text(fbLines, margin, y);
+              y += fbLines.length * 15 + 10;
+            }
+          }
+
+          // Render Diagram on dedicated final page if raster data URL
+          if (exp.illustration_url && exp.illustration_url.startsWith('data:image/png')) {
+            doc.addPage();
+            doc.setFont('times', 'bold');
+            doc.setFontSize(13);
+            doc.setTextColor(40);
+            doc.text('INSTRUCTIONAL APPARATUS DIAGRAM', margin, margin);
+            doc.addImage(exp.illustration_url, 'PNG', margin, margin + 24, 480, 480);
+          }
+
+          // Add Page n of m footers
+          const pageCount = doc.internal.getNumberOfPages();
+          for (let p = 1; p <= pageCount; p++) {
+            doc.setPage(p);
+            doc.setFont('times', 'italic');
+            doc.setFontSize(9.5);
+            doc.setTextColor(130);
+            doc.text(`Page ${p} of ${pageCount}`, 595 - margin, 815, { align: 'right' });
+          }
+
+          doc.save(`${exp.title.toLowerCase().replace(/[^a-z0-9]/g, '_')}.pdf`);
+          showToast('Lab report PDF (with QR & Rubric) downloaded!');
+        } catch(e) {
+          showToast('Error generating PDF');
+        } finally {
+          state.isPdfGenerating = false;
+          render();
+        }
+      }, 250);
+    }
+
+    // ============================================================================
+    // 6B. ITERATIVE AI REPORT REFINEMENT HELPER
+    // ============================================================================
+    async function refineExperimentReport(exp, editInstruction) {
+      const apiKey = (state.geminiApiKey || "").trim();
+      const prompt = `You are Specimen, an expert science & textile-engineering lab assistant.
+Refine and update the following existing lab report according to the user's edit instruction.
+Keep all accurate existing sections unless the edit instruction requests changing or expanding them.
+Return ONLY valid JSON matching the exact schema:
+{
+  "title": "Updated title",
+  "category": "textile" | "chemistry" | "physics" | "biology",
+  "aim": "Updated aim",
+  "requirements": ["item 1", "item 2"],
+  "procedure": ["Step 1...", "Step 2..."],
+  "alternative_methods": [
+    { "name": "Method Name", "description": "Method details" }
+  ],
+  "observation": "Updated observation",
+  "conclusion": "Updated conclusion",
+  "principle": "Updated scientific principle",
+  "search_query": "3-6 word search query"
+}
+
+Existing Report JSON:
+${JSON.stringify({
+  title: exp.title,
+  category: exp.category,
+  aim: exp.aim,
+  requirements: exp.requirements,
+  procedure: exp.procedure,
+  alternative_methods: exp.alternative_methods,
+  observation: exp.observation,
+  conclusion: exp.conclusion,
+  principle: exp.principle
+})}
+
+User Edit Prompt: """${editInstruction}"""`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (raw) {
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+          return JSON.parse(cleaned);
+        }
+      } catch (e) {
+        // Intelligent offline edit fallback
+      }
+
+      const lower = editInstruction.toLowerCase();
+      const updated = { ...exp };
+      if (lower.includes('iso') || lower.includes('aatcc') || lower.includes('standard')) {
+        updated.title = `${exp.title} (ISO/AATCC Standard Protocol)`;
+        updated.requirements = [...(exp.requirements || []), 'Conditioned Lab Chamber (21°C, 65% RH)', 'Calibrated GSM Cutter & Digital Balance'];
+        updated.procedure = [
+          'Pre-condition all specimens for 24 hours at 21°C ± 1°C and 65% ± 2% relative humidity per ISO 139.',
+          ...(exp.procedure || []),
+          'Compute mean, standard deviation, and coefficient of variation (CV%) across 5 replicate swatches.'
+        ];
+      } else if (lower.includes('simple') || lower.includes('classroom') || lower.includes('home')) {
+        updated.title = `${exp.title} — Classroom Edition`;
+        updated.aim = `Simplified hands-on classroom demonstration: ${exp.aim}`;
+      } else {
+        updated.observation = `${exp.observation} [Refined Note: ${editInstruction}]`;
+        updated.procedure = [...(exp.procedure || []), `Additional verification step: ${editInstruction}`];
+      }
+      return updated;
+    }
+
+    // ============================================================================
+    // 7. UI COMPONENT TEMPLATES & RENDER ENGINE
+    // ============================================================================
+    function renderAuthScreen() {
+      const view = state.authView;
+      return `
+        <div class="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
+          <div class="w-full max-w-md bg-card border border-border rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-2.5">
+                <span class="text-primary text-2xl font-mono">⌬</span>
+                <h1 class="font-mono text-xl font-bold tracking-tight text-foreground">SPECIMEN</h1>
+              </div>
+              <button type="button" id="btn-toggle-theme" aria-label="Toggle theme" class="px-3 py-1.5 rounded-full bg-secondary hover:bg-background border border-border text-xs font-mono text-foreground flex items-center gap-1.5 transition-colors">
+                <span>${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</span>
+              </button>
+            </div>
+
+            <!-- SIGN IN / SIGN UP TABS -->
+            ${(view === 'login' || view === 'register') ? `
+              <div class="grid grid-cols-2 gap-1 bg-secondary p-1 rounded-full border border-border mb-5">
+                <button type="button" id="btn-to-login" class="py-2 rounded-full font-mono text-xs font-semibold transition-all ${view === 'login' ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground hover:text-foreground'}">
+                  Sign In
+                </button>
+                <button type="button" id="btn-to-register" class="py-2 rounded-full font-mono text-xs font-semibold transition-all ${view === 'register' ? 'bg-primary text-primary-foreground shadow' : 'text-muted-foreground hover:text-foreground'}">
+                  Sign Up
+                </button>
+              </div>
+            ` : ''}
+
+            <form id="auth-form" class="space-y-4">
+              <h2 class="font-mono text-sm font-semibold text-center text-muted-foreground">
+                ${view === 'login' ? 'Sign in to your Lab Studio' : 
+                  view === 'register' ? 'Create Student or Teacher Account' : 
+                  view === 'forgot' ? 'Recover Account Password' :
+                  'Set Your New Password'}
+              </h2>
+
+              ${state.authError ? `
+                <div class="bg-destructive/15 border border-destructive/40 text-destructive rounded-xl px-3.5 py-2.5 text-xs font-mono">
+                  ${state.authError}
+                </div>
+              ` : ''}
+
+              ${view === 'register' ? `
+                <div>
+                  <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Full Name</label>
+                  <input type="text" id="auth-name" placeholder="e.g. Kelelegn Kasahun" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Role</label>
+                  <select id="auth-role" class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                    <option value="Student">Student</option>
+                    <option value="Teacher">Teacher / Instructor</option>
+                  </select>
+                </div>
+              ` : ''}
+
+              <div>
+                <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Email Address</label>
+                <input type="email" id="auth-email" value="student@lab.edu" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+              </div>
+
+              ${view !== 'forgot' ? `
+                <div>
+                  <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">
+                    ${view === 'reset' ? 'New Password' : 'Password'}
+                  </label>
+                  <input type="password" id="auth-pass" value="password123" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+              ` : ''}
+
+              <button type="submit" class="w-full bg-primary text-primary-foreground py-3 rounded-full font-mono font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg">
+                ${view === 'login' ? 'Sign In →' : view === 'register' ? 'Create Account & Sign In →' : view === 'forgot' ? 'Continue to Reset →' : 'Save New Password →'}
+              </button>
+
+              <div class="flex flex-col gap-2 pt-4 border-t border-border text-center text-xs text-muted-foreground">
+                ${view === 'login' ? `
+                  <button type="button" id="btn-to-forgot" class="hover:text-primary font-mono">Forgot password?</button>
+                  <button type="button" id="btn-demo-guest" class="hover:text-primary font-mono text-[11px]">Continue instantly as Demo Student</button>
+                ` : `
+                  <button type="button" id="btn-to-login" class="hover:text-primary font-mono">← Back to Sign In</button>
+                `}
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHeader() {
+      return `
+        <header class="sticky top-0 z-40 h-14 bg-secondary/95 backdrop-blur border-b border-border px-4 sm:px-6 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button type="button" id="btn-open-menu" aria-label="Open menu" class="w-9 h-9 rounded-full bg-card hover:bg-background border border-border flex items-center justify-center text-foreground transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <button type="button" id="btn-brand-home" class="flex items-center gap-2 font-mono text-base sm:text-lg font-semibold tracking-tighter text-foreground hover:text-primary transition-colors">
+              <span class="text-primary text-xl">⌬</span>
+              <span>My Experiments</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-2.5">
+            <button type="button" id="btn-header-contact" class="hidden md:flex items-center gap-1.5 bg-card hover:bg-background border border-border px-3 py-1.5 rounded-full text-xs font-mono tracking-wider transition-colors shadow-sm ${state.currentPath === '/contact' ? 'border-primary text-primary font-semibold' : 'text-foreground'}">
+              <span>Contact</span>
+            </button>
+
+            <button type="button" id="btn-open-history" class="flex items-center gap-2 bg-card hover:bg-background border border-border px-3 py-1.5 rounded-full text-xs font-mono tracking-wider text-foreground transition-colors shadow-sm">
+              <span class="uppercase font-medium">History</span>
+              <span class="bg-primary/20 text-primary px-1.5 py-0.5 rounded-full font-bold text-[10px]">
+                ${state.experiments.length}
+              </span>
+            </button>
+
+            <button type="button" id="btn-toggle-theme" aria-label="Toggle theme" title="Switch Light/Dark Mode" class="h-9 px-3 rounded-full bg-card hover:bg-background border border-border flex items-center gap-1.5 text-xs font-mono font-medium text-foreground transition-colors">
+              <span>${state.theme === 'dark' ? '☀️' : '🌙'}</span>
+              <span class="hidden sm:inline">${state.theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
+
+            <button type="button" id="btn-logout" aria-label="Sign out" title="Sign out (${state.user?.name || 'User'})" class="h-9 px-3 rounded-full bg-card hover:bg-destructive/15 border border-border flex items-center gap-1.5 text-xs font-mono text-foreground hover:text-destructive transition-colors">
+              <span class="hidden md:inline max-w-[90px] truncate">${state.user?.name || 'Account'}</span>
+              <span>⎋</span>
+            </button>
+          </div>
+        </header>
+        <div class="h-[2px] w-full specimen-drift-bar"></div>
+      `;
+    }
+
+    function renderHomeScreen() {
+      const quickStarts = [
+        { num: '01', title: 'Capillary wicking in woven textiles', prompt: 'Compare vertical capillary water wicking height over 15 minutes across 100% cotton plain weave, polyester microfiber, and nylon twill strips.' },
+        { num: '02', title: 'Textile fiber burn & polymer test', prompt: 'Perform a controlled flame burn test on cotton, wool, polyester, and nylon fabric swatches to identify cellulose, protein, and thermoplastic polymers.' },
+        { num: '03', title: 'Natural mordant dyeing on cotton', prompt: 'Test alum and ferrous sulfate mordants on scoured cotton fabric dyed with turmeric and onion skins for colorfastness.' },
+        { num: '04', title: 'Elephant toothpaste exothermic foam', prompt: 'Decomposition of hydrogen peroxide with dish soap and yeast catalyst creating exothermic oxygen foam.' }
+      ];
+
+      const hasInput = state.composerText.trim().length > 0 || Boolean(state.composerImage);
+
+      return `
+        <div class="max-w-3xl mx-auto pt-4 sm:pt-8 space-y-8">
+          
+          <!-- COMPOSER CARD -->
+          <div class="relative p-[1.5px] rounded-[22px] bg-gradient-to-r from-primary via-primary/50 to-primary shadow-xl shadow-primary/10">
+            <div class="bg-card rounded-[20.5px] p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-mono text-2xl sm:text-3xl font-semibold tracking-tighter text-foreground leading-tight">
+                  What should we explore today?
+                </h2>
+                <button type="button" id="btn-open-ai-settings" class="bg-secondary hover:bg-background border border-border px-3 py-1 rounded-full text-[10px] font-mono text-foreground flex items-center gap-1.5 transition-colors">
+                  <span class="w-2 h-2 rounded-full ${state.geminiApiKey ? 'bg-chart-2' : 'bg-primary'}"></span>
+                  <span>${state.geminiApiKey ? 'Gemini AI Key Active' : 'AI Studio Ready'}</span>
+                </button>
+              </div>
+
+              <textarea
+                id="composer-text"
+                rows="4"
+                placeholder="What are you experimenting with? Describe it, upload a photo, snap with camera, or capture a screenshot…"
+                class="w-full bg-background border border-input rounded-xl p-4 text-base font-sans text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-primary resize-none transition-all"
+              >${state.composerText}</textarea>
+
+              ${state.composerImage ? `
+                <div class="relative inline-flex items-center gap-3 bg-background border border-border p-2 rounded-2xl">
+                  <img src="${state.composerImage}" alt="Captured attachment" class="w-20 h-20 object-cover rounded-xl border border-border" />
+                  <div class="pr-6">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-primary font-bold block">${state.composerImageSource || 'IMAGE'} ATTACHED</span>
+                    <span class="text-xs text-muted-foreground">Ready for AI Vision & 3D synthesis</span>
+                  </div>
+                  <button type="button" id="btn-remove-image" aria-label="Remove image" class="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold hover:opacity-90">✕</button>
+                </div>
+              ` : ''}
+
+              <!-- MULTI-MODAL CAPTURE & SUBMIT BAR -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <input type="file" id="file-picker" accept="image/*" class="hidden" />
+                  <button type="button" id="btn-pick-image" class="flex items-center gap-1.5 bg-background hover:bg-secondary border border-border hover:border-primary px-3.5 py-2 rounded-full text-xs font-mono font-medium text-foreground transition-all">
+                    <span class="text-primary">🖼</span>
+                    <span>Add image</span>
+                  </button>
+
+                  <button type="button" id="btn-open-camera" class="flex items-center gap-1.5 bg-background hover:bg-secondary border border-border hover:border-primary px-3.5 py-2 rounded-full text-xs font-mono font-medium text-foreground transition-all">
+                    <span class="text-chart-2">📷</span>
+                    <span>Camera</span>
+                  </button>
+
+                  <button type="button" id="btn-take-screenshot" class="flex items-center gap-1.5 bg-background hover:bg-secondary border border-border hover:border-primary px-3.5 py-2 rounded-full text-xs font-mono font-medium text-foreground transition-all">
+                    <span class="text-chart-3">🖥</span>
+                    <span>Screenshot</span>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  id="btn-visualize"
+                  ${!hasInput || state.isSubmitting ? 'disabled' : ''}
+                  class="flex items-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-full font-mono text-sm font-semibold transition-all shadow-md ${
+                    !hasInput || state.isSubmitting ? 'opacity-40 cursor-not-allowed' : 'hover:opacity-90 hover:scale-[1.02]'
+                  }"
+                >
+                  <span>${state.isSubmitting ? 'Processing…' : 'Visualize'}</span>
+                  <span>↑</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUICK START GRID -->
+          <div class="space-y-3">
+            <span class="text-[11px] font-mono tracking-widest text-muted-foreground uppercase font-semibold">Starter Experiments</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${quickStarts.map(item => `
+                <button
+                  type="button"
+                  data-prompt="${item.prompt}"
+                  class="btn-quickstart text-left bg-card hover:bg-secondary border border-border hover:border-primary/50 p-4 rounded-xl transition-all flex items-start gap-3 group"
+                >
+                  <span class="font-mono text-sm font-bold text-primary">${item.num}</span>
+                  <span class="text-sm font-sans text-foreground group-hover:text-primary transition-colors">${item.title}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- TEMPLATES & SURPRISE IDEAS -->
+          <div class="space-y-3 pt-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono tracking-widest text-muted-foreground uppercase font-semibold">Templates & Topic Suggestions</span>
+              <button type="button" id="btn-surprise-ideas" class="text-xs font-mono text-primary hover:underline">
+                ${state.loadingIdeas ? 'Thinking of ideas…' : '✨ Surprise me with ideas'}
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              ${state.templates.slice(0, 6).map(tmpl => `
+                <button
+                  type="button"
+                  data-prompt="${tmpl.prompt_text || tmpl.name}"
+                  class="btn-quickstart bg-card hover:bg-secondary border border-border hover:border-primary/40 px-3 py-1.5 rounded-full text-xs font-mono text-muted-foreground hover:text-foreground transition-all"
+                >
+                  ${tmpl.name}
+                </button>
+              `).join('')}
+
+              ${state.aiIdeas.map(idea => `
+                <button
+                  type="button"
+                  data-prompt="${idea}"
+                  class="btn-quickstart bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium flex items-center gap-2"
+                >
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  <span>${idea}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+        </div>
+      `;
+    }
+
+    function renderExperimentReportPage(expId) {
+      const exp = state.experiments.find(e => e.id === expId);
+      if (!exp) {
+        return `
+          <div class="text-center py-16 space-y-4">
+            <h2 class="font-mono text-2xl font-bold text-destructive">Experiment Not Found</h2>
+            <button id="btn-404-home" class="bg-primary text-primary-foreground px-6 py-2 rounded-full font-mono text-xs">Return to Studio</button>
+          </div>
+        `;
+      }
+
+      const isProcessing = exp.status === 'processing';
+      const calendarUrl = exp.due_date 
+        ? `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Report due: ' + exp.title)}&dates=${exp.due_date.replace(/-/g, '')}T090000Z/${exp.due_date.replace(/-/g, '')}T100000Z`
+        : '#';
+
+      const dataTable = exp.data_table || {
+        unit: exp.category === 'textile' ? 'mm' : 'units',
+        rows: [
+          { label: 'Trial Set A', t1: 12, t2: 14, t3: 13 },
+          { label: 'Trial Set B', t1: 24, t2: 26, t3: 25 }
+        ]
+      };
+
+      const rubric = exp.rubric || {
+        enabled: false,
+        aim: 18,
+        apparatus: 18,
+        safety: 20,
+        analysis: 17,
+        conclusion: 18,
+        feedback: ''
+      };
+      const rubricTotal = (Number(rubric.aim)||0) + (Number(rubric.apparatus)||0) + (Number(rubric.safety)||0) + (Number(rubric.analysis)||0) + (Number(rubric.conclusion)||0);
+
+      // Build SVG line chart coordinates for row means
+      const rowMeans = dataTable.rows.map(r => Number(computeRowStats(r).mean));
+      const maxMean = Math.max(...rowMeans, 10);
+      const chartPoints = rowMeans.map((val, idx) => {
+        const x = dataTable.rows.length > 1 ? 30 + (idx / (dataTable.rows.length - 1)) * 340 : 200;
+        const y = 110 - (val / maxMean) * 85;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      return `
+        <div class="space-y-6">
+          <button id="btn-back-notebook" class="flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-foreground">
+            <span>← Notebook</span>
+          </button>
+
+          <!-- HEADER -->
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-border">
+            <div class="space-y-2 max-w-3xl">
+              <span class="text-xs font-mono tracking-widest uppercase font-bold text-primary block">
+                ${isProcessing ? 'WORKING ON IT' : exp.status === 'failed' ? 'SOMETHING WENT WRONG' : 'VISUALIZED'}
+              </span>
+              <h1 class="font-mono text-3xl sm:text-5xl font-bold tracking-tight text-foreground leading-none">${exp.title}</h1>
+              ${exp.prompt_text && exp.prompt_text !== exp.title ? `
+                <p class="text-sm font-sans text-muted-foreground line-clamp-3 leading-relaxed">"${exp.prompt_text}"</p>
+              ` : ''}
+            </div>
+
+            <div class="flex flex-col items-start md:items-end gap-3">
+              ${exp.image_uri ? `
+                <img src="${exp.image_uri}" alt="Experiment capture" class="w-24 h-24 object-cover rounded-2xl border border-border shadow-md" />
+              ` : ''}
+
+              ${!isProcessing ? `
+                <div class="flex flex-wrap gap-2">
+                  ${state.showDatePicker ? `
+                    <div class="flex items-center gap-1 bg-card border border-border p-1 rounded-full">
+                      <input type="date" id="input-due-date" value="${exp.due_date || ''}" class="bg-transparent text-xs font-mono px-2 py-1 text-foreground focus:outline-none" />
+                      <button id="btn-save-date" class="text-primary px-2 font-bold">✓</button>
+                      <button id="btn-cancel-date" class="text-muted-foreground px-1">✕</button>
+                    </div>
+                  ` : `
+                    <button id="btn-open-date" class="bg-card hover:bg-secondary border border-border px-3.5 py-1.5 rounded-full text-xs font-mono text-foreground">
+                      📅 ${exp.due_date ? `Due ${exp.due_date}` : 'Set deadline'}
+                    </button>
+                  `}
+
+                  ${exp.due_date ? `
+                    <a href="${calendarUrl}" target="_blank" rel="noreferrer" class="bg-card hover:bg-secondary border border-border px-3 py-1.5 rounded-full text-xs font-mono text-foreground">
+                      Add to Google Calendar ↗
+                    </a>
+                  ` : ''}
+
+                  <button id="btn-finalize" ${exp.finalized ? 'disabled' : ''} class="px-4 py-1.5 rounded-full text-xs font-mono font-semibold ${exp.finalized ? 'bg-chart-2/20 text-chart-2 border border-chart-2/40' : 'bg-primary text-primary-foreground hover:opacity-90'}">
+                    ${exp.finalized ? '✓ Finalized' : 'Mark finalized'}
+                  </button>
+
+                  <button id="btn-export-pdf" ${state.isPdfGenerating ? 'disabled' : ''} class="bg-card hover:bg-secondary border border-border px-3.5 py-1.5 rounded-full text-xs font-mono text-foreground">
+                    ${state.isPdfGenerating ? 'Preparing…' : '⬇ Download PDF'}
+                  </button>
+
+                  <button id="btn-save-template" ${state.templateSaved ? 'disabled' : ''} class="bg-card hover:bg-secondary border border-border px-3.5 py-1.5 rounded-full text-xs font-mono text-foreground">
+                    ${state.templateSaved ? 'Saved ✓' : 'Save as template'}
+                  </button>
+
+                  <button id="btn-toggle-rubric" class="bg-card hover:bg-secondary border ${rubric.enabled ? 'border-chart-2 text-chart-2' : 'border-border text-foreground'} px-3.5 py-1.5 rounded-full text-xs font-mono">
+                    🎓 ${rubric.enabled ? `Graded (${rubricTotal}/100)` : 'Teacher Rubric'}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- TEACHER RUBRIC & GRADING PANEL (WHEN ACTIVE) -->
+          ${!isProcessing && rubric.enabled ? `
+            <div class="bg-card border border-chart-2/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono tracking-widest uppercase text-chart-2 font-bold block">INSTRUCTOR ASSESSMENT</span>
+                  <h3 class="font-mono text-base font-semibold text-foreground">Lab Report Grading Rubric</h3>
+                </div>
+                <div class="bg-chart-2/15 border border-chart-2/40 px-4 py-1.5 rounded-full font-mono text-sm font-bold text-chart-2">
+                  Total Score: ${rubricTotal} / 100
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                ${[
+                  { key: 'aim', label: 'Aim & Hypothesis' },
+                  { key: 'apparatus', label: 'Apparatus & Setup' },
+                  { key: 'safety', label: 'Lab Safety' },
+                  { key: 'analysis', label: 'Data & Analysis' },
+                  { key: 'conclusion', label: 'Conclusion' }
+                ].map(crit => `
+                  <div class="bg-background border border-border rounded-2xl p-3 space-y-1">
+                    <label class="text-[10px] font-mono uppercase text-muted-foreground block">${crit.label}</label>
+                    <div class="flex items-center gap-1">
+                      <input type="number" min="0" max="20" data-rubric-key="${crit.key}" value="${rubric[crit.key]}" class="input-rubric-score w-14 bg-card border border-input rounded-lg px-2 py-1 font-mono text-sm font-bold text-foreground" />
+                      <span class="text-xs font-mono text-muted-foreground">/ 20</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <input
+                  type="text"
+                  id="input-rubric-feedback"
+                  value="${rubric.feedback || ''}"
+                  placeholder="Instructor feedback comments (included in exported PDF)…"
+                  class="flex-1 bg-background border border-input rounded-full px-4 py-2 text-xs font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                />
+                <button id="btn-export-pdf-graded" class="bg-chart-2 text-primary-foreground px-5 py-2 rounded-full font-mono text-xs font-semibold hover:opacity-90">
+                  ⬇ Export Graded PDF
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- TWO COLUMN BODY -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- LEFT: 2D DIAGRAM + INTERACTIVE 3D STUDIO + REFINE PROMPT + SOCIAL VIDEOS -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="bg-card border border-border rounded-3xl overflow-hidden p-4 shadow-xl space-y-3">
+                ${!isProcessing ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground font-bold">VISUAL STUDIO</span>
+                    <div class="flex items-center gap-2">
+                      ${state.visualTab === '3d' && (exp.category === 'textile') ? `
+                        <select id="select-weave-pattern" aria-label="Select textile weave pattern" class="bg-background border border-border rounded-full px-2.5 py-1 text-[11px] font-mono text-foreground focus:outline-none">
+                          <option value="plain" ${state.weavePattern === 'plain' ? 'selected' : ''}>Plain Weave (1/1)</option>
+                          <option value="twill" ${state.weavePattern === 'twill' ? 'selected' : ''}>Twill Weave (2/1)</option>
+                          <option value="satin" ${state.weavePattern === 'satin' ? 'selected' : ''}>Satin Weave (5H)</option>
+                        </select>
+                      ` : ''}
+                      <div class="flex items-center gap-1 bg-background p-1 rounded-full border border-border">
+                        <button id="tab-2d-diagram" class="px-3 py-1 rounded-full text-xs font-mono transition-colors ${state.visualTab === 'diagram' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'}">
+                          2D Diagram
+                        </button>
+                        <button id="tab-3d-model" class="px-3 py-1 rounded-full text-xs font-mono transition-colors ${state.visualTab === '3d' ? 'bg-primary text-primary-foreground font-semibold' : 'text-muted-foreground hover:text-foreground'}">
+                          3D Apparatus 🧊
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                ${isProcessing ? `
+                  <div class="aspect-square flex flex-col items-center justify-center text-center p-8 space-y-4">
+                    <div class="relative w-14 h-14">
+                      <div class="absolute inset-0 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                      <div class="absolute inset-2 border-2 border-chart-2 border-b-transparent rounded-full animate-spin" style="animation-direction: reverse;"></div>
+                    </div>
+                    <p id="processing-status-label" class="font-mono text-xs text-primary animate-pulse">${exp.error || 'Understanding your experiment…'}</p>
+                  </div>
+                ` : state.visualTab === '3d' ? `
+                  <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-background border border-border">
+                    <div id="three-canvas-box" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+                    <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                      <span class="bg-card/85 backdrop-blur border border-border px-3 py-1 rounded-full text-[10px] font-mono text-muted-foreground">
+                        Drag to rotate 3D ${exp.category === 'textile' ? `${state.weavePattern} weave` : (exp.category || 'apparatus')}
+                      </span>
+                      <button id="btn-reset-3d" type="button" class="pointer-events-auto bg-card/90 hover:bg-secondary border border-border px-2.5 py-1 rounded-full text-[10px] font-mono text-primary">
+                        Reset View
+                      </button>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="aspect-square w-full rounded-2xl overflow-hidden bg-background">
+                    <img src="${exp.illustration_url}" alt="Instructional Diagram" class="w-full h-full object-contain" />
+                  </div>
+                `}
+              </div>
+
+              <!-- INTERACTIVE AI REPORT EDITOR / REFINE PROMPT BAR -->
+              ${!isProcessing ? `
+                <div class="bg-card border border-primary/30 rounded-3xl p-5 space-y-3 shadow-lg">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="text-primary font-mono text-xs font-bold">✎</span>
+                      <h3 class="font-mono text-xs font-semibold uppercase tracking-widest text-foreground">Refine or Edit Report with AI</h3>
+                    </div>
+                    <span class="text-[10px] font-mono text-muted-foreground">Iterative Studio</span>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      id="refine-prompt-input"
+                      value="${state.refinePromptText}"
+                      placeholder="Ask AI to edit (e.g., 'Upgrade to ISO/AATCC standard', 'Add safety precautions', 'Simplify for Grade 9')…"
+                      class="flex-1 bg-background border border-input rounded-full px-4 py-2 text-xs font-sans text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    />
+                    <button
+                      id="btn-apply-refine"
+                      type="button"
+                      ${state.isRefining ? 'disabled' : ''}
+                      class="bg-primary text-primary-foreground px-5 py-2 rounded-full font-mono text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+                    >
+                      ${state.isRefining ? 'Updating…' : 'Apply Edit ↑'}
+                    </button>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${[
+                      'Upgrade to ISO / AATCC standard protocol',
+                      'Add quantitative measurement table & metrics',
+                      'Simplify procedure for classroom students',
+                      'Add textile fiber microscopy comparison'
+                    ].map(chip => `
+                      <button type="button" data-refine-chip="${chip}" class="btn-refine-chip bg-background hover:bg-secondary border border-border hover:border-primary/40 px-2.5 py-1 rounded-full text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors">
+                        + ${chip}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- INTERACTIVE DATA & OBSERVATION TABLE + LIVE TREND CHART + CSV EXPORT -->
+              ${!isProcessing ? `
+                <div class="bg-card border border-border rounded-3xl p-5 space-y-4 shadow-lg">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span class="text-[10px] font-mono tracking-widest uppercase text-primary font-bold block">QUANTITATIVE LAB LOG</span>
+                      <h3 class="font-mono text-sm font-semibold text-foreground">Multi-Trial Observation Table & Trend Plot</h3>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <input type="text" id="input-table-unit" value="${dataTable.unit}" aria-label="Measurement unit" placeholder="Unit (mm, N, °C)" class="w-20 bg-background border border-input rounded-full px-3 py-1 text-[11px] font-mono text-center text-foreground" />
+                      <button type="button" id="btn-add-table-row" class="bg-background hover:bg-secondary border border-border px-3 py-1 rounded-full text-[11px] font-mono text-primary">
+                        + Row
+                      </button>
+                      <button type="button" id="btn-export-csv" class="bg-primary text-primary-foreground px-3.5 py-1 rounded-full text-[11px] font-mono font-semibold hover:opacity-90">
+                        ⬇ Export CSV
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse font-mono text-xs">
+                      <thead>
+                        <tr class="border-b border-border text-[10px] uppercase text-muted-foreground">
+                          <th class="py-2 pr-2">Point / Sample</th>
+                          <th class="py-2 px-1.5">Trial 1</th>
+                          <th class="py-2 px-1.5">Trial 2</th>
+                          <th class="py-2 px-1.5">Trial 3</th>
+                          <th class="py-2 px-2 text-primary">Mean</th>
+                          <th class="py-2 px-2 text-chart-2">Std Dev</th>
+                          <th class="py-2 pl-1"></th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-border/60">
+                        ${dataTable.rows.map((r, idx) => {
+                          const st = computeRowStats(r);
+                          return `
+                            <tr>
+                              <td class="py-1.5 pr-2">
+                                <input type="text" data-row="${idx}" data-field="label" value="${r.label}" class="input-data-cell w-24 sm:w-28 bg-background border border-input rounded-lg px-2 py-1 text-xs font-mono text-foreground" />
+                              </td>
+                              <td class="py-1.5 px-1">
+                                <input type="number" step="any" data-row="${idx}" data-field="t1" value="${r.t1}" class="input-data-cell w-14 bg-background border border-input rounded-lg px-2 py-1 text-xs font-mono text-foreground" />
+                              </td>
+                              <td class="py-1.5 px-1">
+                                <input type="number" step="any" data-row="${idx}" data-field="t2" value="${r.t2}" class="input-data-cell w-14 bg-background border border-input rounded-lg px-2 py-1 text-xs font-mono text-foreground" />
+                              </td>
+                              <td class="py-1.5 px-1">
+                                <input type="number" step="any" data-row="${idx}" data-field="t3" value="${r.t3}" class="input-data-cell w-14 bg-background border border-input rounded-lg px-2 py-1 text-xs font-mono text-foreground" />
+                              </td>
+                              <td class="py-1.5 px-2 font-bold text-primary">${st.mean}</td>
+                              <td class="py-1.5 px-2 text-chart-2">±${st.sd}</td>
+                              <td class="py-1.5 pl-1 text-right">
+                                <button type="button" data-del-row="${idx}" aria-label="Delete row" class="btn-del-table-row text-muted-foreground hover:text-destructive px-1">✕</button>
+                              </td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <!-- LIVE SVG MEAN TREND CHART -->
+                  ${dataTable.rows.length > 0 ? `
+                    <div class="bg-background border border-border rounded-2xl p-3">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Mean Progression Curve (${dataTable.unit})</span>
+                        <span class="text-[10px] font-mono text-primary">Peak Mean: ${maxMean.toFixed(1)} ${dataTable.unit}</span>
+                      </div>
+                      <svg viewBox="0 0 400 130" class="w-full h-28 overflow-visible">
+                        <line x1="25" y1="110" x2="380" y2="110" stroke="currentColor" class="text-border" stroke-width="1" />
+                        <line x1="25" y1="20" x2="25" y2="110" stroke="currentColor" class="text-border" stroke-width="1" />
+                        <polyline fill="none" stroke="hsl(var(--primary))" stroke-width="2.5" points="${chartPoints}" />
+                        ${rowMeans.map((val, idx) => {
+                          const x = dataTable.rows.length > 1 ? 30 + (idx / (dataTable.rows.length - 1)) * 340 : 200;
+                          const y = 110 - (val / maxMean) * 85;
+                          return `
+                            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="hsl(var(--chart-2))" />
+                            <text x="${x.toFixed(1)}" y="124" fill="currentColor" class="text-muted-foreground" font-family="monospace" font-size="9" text-anchor="middle">${(dataTable.rows[idx].label || '').slice(0, 8)}</text>
+                          `;
+                        }).join('')}
+                      </svg>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              <!-- ALTERNATIVE METHODS & VARIATIONS -->
+              ${!isProcessing && exp.alternative_methods && exp.alternative_methods.length > 0 ? `
+                <div class="bg-card border border-border rounded-3xl p-5 space-y-3">
+                  <div class="flex items-center gap-2">
+                    <span class="text-primary font-mono text-xs font-bold">ALT</span>
+                    <h3 class="font-mono text-sm font-semibold uppercase tracking-wider text-foreground">Different Methods & Variations</h3>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    ${exp.alternative_methods.map(m => `
+                      <div class="bg-background border border-border rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-mono text-xs font-semibold text-primary">${m.name}</h4>
+                        <p class="text-xs font-sans text-muted-foreground leading-relaxed">${m.description}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- SOCIAL DEMOS -->
+              <div class="space-y-4 pt-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-mono text-lg font-semibold bg-gradient-to-r from-foreground to-chart-3 bg-clip-text text-transparent">
+                    Seen across social media
+                  </h3>
+                  ${!isProcessing ? `
+                    <button id="btn-refresh-videos" class="bg-card hover:bg-secondary border border-border px-3 py-1 rounded-full text-xs font-mono text-muted-foreground hover:text-foreground">
+                      ${state.researchingVideos ? 'Searching…' : '↻ Find better videos'}
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${isProcessing ? `
+                  <div class="p-8 border border-border rounded-2xl text-center">
+                    <p class="font-mono text-xs text-muted-foreground animate-pulse">Searching platforms for demos…</p>
+                  </div>
+                ` : exp.videos && exp.videos.length > 0 ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${exp.videos.map(vid => {
+                      const ytMatch = (vid.url || '').match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                      const ytId = ytMatch ? ytMatch[1] : null;
+                      return `
+                        <div class="bg-card border border-border rounded-2xl overflow-hidden flex flex-col justify-between">
+                          ${ytId ? `
+                            <div class="aspect-video w-full bg-background">
+                              <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${vid.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                          ` : ''}
+                          <div class="p-4 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                              <span class="text-[10px] font-mono tracking-widest text-primary uppercase font-bold">${vid.platform || 'VIDEO'}</span>
+                              <a href="${vid.url}" target="_blank" rel="noreferrer" class="text-xs font-mono text-muted-foreground hover:text-primary">↗</a>
+                            </div>
+                            <h4 class="font-mono text-xs font-semibold text-foreground leading-snug line-clamp-2">${vid.title}</h4>
+                            <p class="text-[11px] font-sans text-muted-foreground line-clamp-2">${vid.summary || ''}</p>
+                            <span class="text-[10px] font-mono text-muted-foreground block pt-1">${vid.creator || ''}</span>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+
+                <!-- PLATFORM SEARCH PILLS -->
+                <div class="flex flex-wrap gap-2 pt-2">
+                  ${[
+                    { name: 'YouTube', url: `https://www.youtube.com/results?search_query=${encodeURIComponent(exp.search_query || exp.title)}` },
+                    { name: 'TikTok', url: `https://www.tiktok.com/search?q=${encodeURIComponent(exp.search_query || exp.title)}` },
+                    { name: 'Instagram', url: `https://www.google.com/search?q=${encodeURIComponent((exp.search_query || exp.title) + ' site:instagram.com')}` },
+                    { name: 'Pinterest', url: `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(exp.search_query || exp.title)}` },
+                    { name: 'Facebook', url: `https://www.facebook.com/search/top/?q=${encodeURIComponent(exp.search_query || exp.title)}` },
+                    { name: 'X', url: `https://x.com/search?q=${encodeURIComponent(exp.search_query || exp.title)}` }
+                  ].map(p => `
+                    <a href="${p.url}" target="_blank" rel="noreferrer" class="bg-card hover:bg-secondary border border-border px-3 py-1 rounded-full text-[11px] font-mono text-muted-foreground hover:text-foreground">
+                      ${p.name} ↗
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: ANALYSIS PANEL -->
+            <div class="lg:col-span-5 bg-card border border-border rounded-3xl p-6 space-y-6 shadow-xl sticky top-20">
+              ${isProcessing ? `
+                <div class="h-72 flex items-center justify-center text-center">
+                  <p class="font-mono text-xs text-muted-foreground animate-pulse">
+                    Writing up the experiment…
+                  </p>
+                </div>
+              ` : `
+                <div class="divide-y divide-border">
+                  
+                  <!-- 01 AIM -->
+                  <div class="py-4 first:pt-0">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="font-mono text-xs font-bold text-primary">01</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">AIM</span>
+                    </div>
+                    <p class="text-sm font-sans text-foreground leading-relaxed">${exp.aim}</p>
+                  </div>
+
+                  <!-- 02 REQUIREMENTS -->
+                  <div class="py-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <span class="font-mono text-xs font-bold text-primary">02</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">REQUIREMENTS</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${(exp.requirements || []).map(req => `
+                        <span class="bg-secondary border border-border px-3 py-1 rounded-full text-xs font-sans text-foreground">${req}</span>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <!-- 03 PROCEDURE -->
+                  <div class="py-4">
+                    <div class="flex items-center gap-2 mb-3">
+                      <span class="font-mono text-xs font-bold text-primary">03</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">PROCEDURE</span>
+                    </div>
+                    <ol class="space-y-2.5">
+                      ${(exp.procedure || []).map((step, i) => `
+                        <li class="flex items-start gap-2.5 text-xs font-sans text-foreground leading-relaxed">
+                          <span class="font-mono font-bold text-primary text-[11px] mt-0.5">${String(i + 1).padStart(2, '0')}.</span>
+                          <span>${step}</span>
+                        </li>
+                      `).join('')}
+                    </ol>
+                  </div>
+
+                  <!-- 04 OBSERVATION -->
+                  <div class="py-4">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="font-mono text-xs font-bold text-primary">04</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">OBSERVATION</span>
+                    </div>
+                    <p class="text-sm font-sans text-foreground leading-relaxed">${exp.observation}</p>
+                  </div>
+
+                  <!-- 05 CONCLUSION -->
+                  <div class="py-4">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="font-mono text-xs font-bold text-primary">05</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">CONCLUSION</span>
+                    </div>
+                    <p class="font-mono text-lg font-semibold tracking-tight text-foreground leading-snug">${exp.conclusion}</p>
+                  </div>
+
+                  <!-- 06 THE SCIENCE -->
+                  <div class="py-4 last:pb-0">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="font-mono text-xs font-bold text-primary">06</span>
+                      <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-bold">THE SCIENCE</span>
+                    </div>
+                    <p className="text-sm font-sans text-muted-foreground leading-relaxed">${exp.principle}</p>
+                  </div>
+
+                  <!-- 07 QR CODE DIGITAL LAB PASS -->
+                  <div class="pt-5 flex items-center justify-between gap-4">
+                    <div>
+                      <span class="text-[10px] font-mono tracking-widest text-primary uppercase font-bold block">MOBILE LAB PASS</span>
+                      <p class="text-xs font-sans text-muted-foreground mt-0.5 leading-snug">
+                        Scan to pull up the 3D apparatus & video demos on any phone (auto-embedded on PDF export).
+                      </p>
+                    </div>
+                    <div id="report-qr-box" class="w-20 h-20 bg-white p-1.5 rounded-xl border border-border shrink-0 flex items-center justify-center"></div>
+                  </div>
+
+                </div>
+              `}
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryPage() {
+      const search = state.pageHistorySearch.toLowerCase();
+      const filtered = state.experiments
+        .filter(e => e.title.toLowerCase().includes(search))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
+            <div>
+              <h1 class="font-mono text-3xl font-bold tracking-tight">History</h1>
+              <p class="text-xs font-mono text-muted-foreground mt-1">
+                ${filtered.length} experiments
+              </p>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <input
+                type="text"
+                id="history-page-search"
+                placeholder="Search by name…"
+                value="${state.pageHistorySearch}"
+                class="w-full bg-card border border-input rounded-full px-4 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+              />
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map(exp => `
+              <div 
+                data-nav="/experiment/${exp.id}"
+                class="btn-nav-card bg-card hover:bg-secondary border border-border p-4 rounded-xl flex items-center justify-between transition-colors cursor-pointer"
+              >
+                <div class="flex items-center gap-3">
+                  <span class="w-2.5 h-2.5 rounded-full ${exp.finalized ? 'bg-chart-2' : 'bg-chart-4'}"></span>
+                  <div>
+                    <h3 class="font-mono text-sm font-semibold text-foreground hover:text-primary">
+                      ${exp.pinned ? '📌 ' : ''}${exp.title}
+                    </h3>
+                    <p class="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                      ${exp.aim || exp.prompt_text}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-4 text-xs font-mono text-muted-foreground">
+                  <span>${exp.finalized ? 'Finalized' : 'Ready'}</span>
+                  <span>↗</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTemplatesPage() {
+      return `
+        <div class="max-w-5xl mx-auto space-y-6">
+          <div>
+            <h1 class="font-mono text-3xl font-bold tracking-tight">Templates</h1>
+            <p class="text-sm font-sans text-muted-foreground mt-1">
+              Saved drafts you can reuse for new projects — common procedures and requirements ready to go.
+            </p>
+          </div>
+
+          ${state.templates.length === 0 ? `
+            <div class="border border-dashed border-border rounded-2xl p-12 text-center">
+              <p class="text-sm font-mono text-muted-foreground">
+                No templates yet — open a finished experiment and tap 'Save as template'.
+              </p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${state.templates.map(tmpl => `
+                <div class="bg-card border border-border rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h3 class="font-mono text-lg font-semibold text-foreground leading-snug">${tmpl.name}</h3>
+                      <button data-tmpl-delete="${tmpl.id}" aria-label="Delete template" class="btn-delete-tmpl text-muted-foreground hover:text-destructive">✕</button>
+                    </div>
+                    <div class="flex items-center gap-3 mt-3 text-xs font-mono text-muted-foreground">
+                      <span>${(tmpl.requirements || []).length} materials</span>
+                      <span>·</span>
+                      <span>${(tmpl.procedure || []).length} steps</span>
+                    </div>
+                  </div>
+
+                  <button data-use-tmpl="${tmpl.id}" class="btn-use-tmpl w-full bg-primary text-primary-foreground py-2.5 rounded-full font-mono text-xs font-semibold hover:opacity-90">
+                    Use template ↗
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderContactPage() {
+      return `
+        <div class="max-w-4xl mx-auto space-y-8">
+          <div class="pb-5 border-b border-border flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="text-[10px] font-mono tracking-widest uppercase text-primary font-bold block mb-1">DIRECT STUDIO DESK</span>
+              <h1 class="font-mono text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Contact & Support</h1>
+              <p class="text-sm font-sans text-muted-foreground mt-1">
+                Reach out for custom textile lab protocols, institutional onboarding, or technical inquiries.
+              </p>
+            </div>
+            <button data-nav="/" class="btn-nav-card self-start sm:self-auto bg-card hover:bg-secondary border border-border px-4 py-2 rounded-full text-xs font-mono text-muted-foreground hover:text-foreground transition-colors">
+              ← Back to Studio
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- CONTACT PROFILE & CHANNELS -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="relative p-[1.5px] rounded-3xl bg-gradient-to-br from-primary via-primary/40 to-border shadow-xl">
+                <div class="bg-card rounded-[22.5px] p-6 space-y-5">
+                  <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/40 flex items-center justify-center font-mono text-xl font-bold text-primary">
+                      KK
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-mono tracking-widest uppercase text-primary font-bold">LEAD ENGINEER & DEVELOPER</span>
+                      <h2 class="font-mono text-xl font-bold text-foreground">Kelelegn Kasahun</h2>
+                      <p class="text-xs font-sans text-muted-foreground">Specimen Science & Textile AI Studio</p>
+                    </div>
+                  </div>
+
+                  <div class="space-y-3 pt-2 border-t border-border">
+                    <!-- PHONE -->
+                    <div class="bg-background border border-border hover:border-primary/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-colors">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground block">PHONE</span>
+                        <a href="tel:+251928037782" class="font-mono text-sm font-semibold text-foreground hover:text-primary truncate block">
+                          +251928037782
+                        </a>
+                      </div>
+                      <button type="button" data-copy="+251928037782" class="btn-copy-contact bg-card hover:bg-secondary border border-border px-3 py-1.5 rounded-full text-[11px] font-mono text-primary shrink-0">
+                        Copy
+                      </button>
+                    </div>
+
+                    <!-- GMAIL -->
+                    <div class="bg-background border border-border hover:border-primary/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-colors">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground block">GMAIL</span>
+                        <a href="mailto:kelelegnkasahun25@gmail.com" class="font-mono text-sm font-semibold text-foreground hover:text-primary truncate block">
+                          kelelegnkasahun25@gmail.com
+                        </a>
+                      </div>
+                      <button type="button" data-copy="kelelegnkasahun25@gmail.com" class="btn-copy-contact bg-card hover:bg-secondary border border-border px-3 py-1.5 rounded-full text-[11px] font-mono text-primary shrink-0">
+                        Copy
+                      </button>
+                    </div>
+
+                    <!-- TELEGRAM -->
+                    <div class="bg-background border border-border hover:border-primary/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-colors">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground block">TELEGRAM</span>
+                        <a href="https://t.me/kevinbonka" target="_blank" rel="noreferrer" class="font-mono text-sm font-semibold text-foreground hover:text-primary truncate block">
+                          @kevin bonka
+                        </a>
+                      </div>
+                      <button type="button" data-copy="@kevin bonka" class="btn-copy-contact bg-card hover:bg-secondary border border-border px-3 py-1.5 rounded-full text-[11px] font-mono text-primary shrink-0">
+                        Copy
+                      </button>
+                    </div>
+
+                    <!-- LINKEDIN -->
+                    <div class="bg-background border border-border hover:border-primary/40 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition-colors">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground block">LINKEDIN</span>
+                        <a href="https://www.linkedin.com/in/kelelegn-kasahun-9b68b9343?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noreferrer" class="font-mono text-sm font-semibold text-foreground hover:text-primary truncate block">
+                          linkedin.com/in/kelelegn-kasahun
+                        </a>
+                      </div>
+                      <button type="button" data-copy="https://www.linkedin.com/in/kelelegn-kasahun-9b68b9343?utm_source=share_via&utm_content=profile&utm_medium=member_android" class="btn-copy-contact bg-card hover:bg-secondary border border-border px-3 py-1.5 rounded-full text-[11px] font-mono text-primary shrink-0">
+                        Copy
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DIRECT MESSAGE COMPOSER -->
+            <div class="lg:col-span-6 bg-card border border-border rounded-3xl p-6 shadow-xl space-y-4">
+              <div>
+                <span class="text-[10px] font-mono tracking-widest uppercase text-muted-foreground font-bold block">QUICK DISPATCH</span>
+                <h3 class="font-mono text-lg font-semibold text-foreground">Send a Direct Note</h3>
+              </div>
+
+              <form id="contact-message-form" class="space-y-4">
+                <div>
+                  <label class="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Your Name</label>
+                  <input type="text" id="contact-sender-name" value="${state.user?.name || ''}" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Topic / Lab Category</label>
+                  <select id="contact-topic" class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                    <option value="Textile Lab Inquiry">Textile Lab & Fiber Testing</option>
+                    <option value="Classroom Setup">Classroom / Teacher Onboarding</option>
+                    <option value="Feature Request">AI Studio Feature Request</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Message</label>
+                  <textarea id="contact-body" rows="4" required placeholder="Write your message to Kelelegn Kasahun…" class="w-full bg-background border border-input rounded-xl p-3.5 text-sm font-sans text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-primary text-primary-foreground py-3 rounded-full font-mono text-xs font-semibold hover:opacity-90 transition-opacity shadow-lg shadow-primary/20">
+                  Send via Email Client ↗
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMenuDrawer() {
+      return `
+        <div class="fixed inset-0 z-50 flex">
+          <div id="drawer-backdrop" class="fixed inset-0 bg-background/70 backdrop-blur-sm"></div>
+          <aside class="relative w-72 bg-secondary border-r border-border h-full p-6 flex flex-col justify-between shadow-2xl z-10">
+          <div>
+            <div class="flex items-center justify-between pb-6 border-b border-border">
+              <div class="flex items-center gap-2">
+                <span class="text-primary text-xl">⌬</span>
+                <span class="font-mono font-semibold tracking-tight">Menu</span>
+              </div>
+              <button id="btn-close-menu" aria-label="Close menu" class="w-8 h-8 rounded-full hover:bg-card flex items-center justify-center text-muted-foreground hover:text-foreground">✕</button>
+            </div>
+
+            <nav class="mt-6 flex flex-col gap-1.5">
+              <button data-nav="/" class="btn-nav-card w-full text-left px-4 py-2.5 rounded-xl font-mono text-sm flex items-center gap-3 transition-colors ${state.currentPath === '/' ? 'bg-card font-semibold text-primary border border-border' : 'text-muted-foreground hover:text-foreground hover:bg-card/50'}">
+                <span>⌬</span><span>New experiment</span>
+              </button>
+              <button data-nav="/history" class="btn-nav-card w-full text-left px-4 py-2.5 rounded-xl font-mono text-sm flex items-center gap-3 transition-colors ${state.currentPath === '/history' ? 'bg-card font-semibold text-primary border border-border' : 'text-muted-foreground hover:text-foreground hover:bg-card/50'}">
+                <span>◷</span><span>History</span>
+              </button>
+              <button data-nav="/templates" class="btn-nav-card w-full text-left px-4 py-2.5 rounded-xl font-mono text-sm flex items-center gap-3 transition-colors ${state.currentPath === '/templates' ? 'bg-card font-semibold text-primary border border-border' : 'text-muted-foreground hover:text-foreground hover:bg-card/50'}">
+                <span>▤</span><span>Templates</span>
+              </button>
+              <button data-nav="/contact" class="btn-nav-card w-full text-left px-4 py-2.5 rounded-xl font-mono text-sm flex items-center gap-3 transition-colors ${state.currentPath === '/contact' ? 'bg-card font-semibold text-primary border border-border' : 'text-muted-foreground hover:text-foreground hover:bg-card/50'}">
+                <span>✉</span><span>Contact</span>
+              </button>
+            </nav>
+
+            <div class="mt-6 pt-5 border-t border-border space-y-4">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] font-mono tracking-widest text-primary uppercase font-semibold">Gemini API Key</span>
+                  <span class="text-[10px] font-mono text-muted-foreground">${state.geminiApiKey ? '● Active' : '○ Optional'}</span>
+                </div>
+                <p class="text-[11px] text-muted-foreground mb-2 leading-relaxed">
+                  Paste your Google AI Studio key for live vision, web search & diagrams.
+                </p>
+                <input
+                  type="password"
+                  id="gemini-key-input"
+                  placeholder="AIzaSy..."
+                  value="${state.geminiApiKey}"
+                  class="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+                />
+              </div>
+
+              <div>
+                <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-semibold block mb-1">Slack alerts</span>
+                <p class="text-[11px] text-muted-foreground mb-2 leading-relaxed">
+                  Apps → Incoming Webhooks → Add to workspace. Notifies when finalized.
+                </p>
+                <input
+                  type="url"
+                  id="slack-url-input"
+                  placeholder="https://hooks.slack.com/services/..."
+                  value="${state.slackWebhook}"
+                  class="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-ring text-foreground"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-border pt-4 text-center">
+            <p class="text-xs font-mono text-muted-foreground">My Experiments · your lab notebook</p>
+          </div>
+        </aside>
+        </div>
+      `;
+    }
+
+    function renderHistoryDrawer() {
+      const search = state.historySearch.toLowerCase();
+      const filtered = state.experiments.filter(exp => {
+        const matchesSearch = exp.title.toLowerCase().includes(search);
+        if (!matchesSearch) return false;
+        if (state.historyFilter === 'Pinned') return exp.pinned;
+        if (state.historyFilter === 'Ready') return exp.status === 'ready' && !exp.finalized;
+        if (state.historyFilter === 'Processing') return exp.status === 'processing';
+        if (state.historyFilter === 'Finalized') return exp.finalized;
+        return true;
+      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+      return `
+        <div class="fixed inset-0 z-50 flex justify-end">
+          <div id="drawer-backdrop" class="fixed inset-0 bg-background/70 backdrop-blur-sm"></div>
+          <div class="relative w-full sm:w-[26rem] bg-secondary border-l border-border h-full p-6 flex flex-col shadow-2xl z-10">
+            <div class="flex items-start justify-between pb-4 border-b border-border">
+              <div>
+                <span class="text-[10px] font-mono tracking-widest text-muted-foreground uppercase font-semibold block">YOUR NOTEBOOK</span>
+                <h2 class="font-mono text-2xl font-semibold tracking-tight text-foreground">Chat history</h2>
+              </div>
+              <button id="btn-close-history" aria-label="Close history" class="w-8 h-8 rounded-full hover:bg-card flex items-center justify-center text-muted-foreground hover:text-foreground">✕</button>
+            </div>
+
+            <div class="mt-4">
+              <input
+                type="text"
+                id="drawer-search-input"
+                placeholder="Search experiments…"
+                value="${state.historySearch}"
+                class="w-full bg-background border border-input rounded-full px-4 py-2 text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3 pb-3 border-b border-border">
+              ${['All', 'Pinned', 'Ready', 'Processing', 'Finalized'].map(f => `
+                <button data-filter="${f}" aria-pressed="${state.historyFilter === f}" class="btn-history-filter px-3 py-1 rounded-full text-[11px] font-mono ${state.historyFilter === f ? 'bg-primary text-primary-foreground font-semibold' : 'bg-card text-muted-foreground hover:text-foreground border border-border'}">
+                  ${f}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex-1 overflow-y-auto py-4 space-y-2 no-scrollbar">
+              ${filtered.length === 0 ? `
+                <p class="text-xs font-mono text-muted-foreground text-center py-8">Nothing here yet — start a new experiment.</p>
+              ` : filtered.map(exp => `
+                <div class="group bg-card hover:bg-background border border-border rounded-xl p-3 flex items-start gap-3 transition-colors">
+                  <span class="w-2 h-2 rounded-full mt-2 flex-shrink-0 ${exp.status === 'processing' ? 'bg-primary animate-ping' : exp.finalized ? 'bg-chart-2' : 'bg-chart-4'}"></span>
+                  <div class="flex-1 min-w-0">
+                    ${state.editingId === exp.id ? `
+                      <div class="flex items-center gap-1">
+                        <input type="text" id="inline-rename-input" value="${state.editTitle}" class="bg-background border border-input rounded px-2 py-1 text-xs font-mono w-full text-foreground" />
+                        <button data-save-rename="${exp.id}" class="btn-save-rename text-primary px-1 font-bold">✓</button>
+                        <button id="btn-cancel-rename" class="text-muted-foreground px-1">✕</button>
+                      </div>
+                    ` : `
+                      <button data-nav="/experiment/${exp.id}" class="btn-nav-card text-xs font-mono font-medium text-foreground hover:text-primary transition-colors text-left truncate block w-full">
+                        ${exp.pinned ? '📌 ' : ''}${exp.title}
+                      </button>
+                    `}
+                    <span class="text-[10px] font-mono text-muted-foreground block mt-1">${exp.finalized ? 'Finalized' : exp.status}</span>
+                  </div>
+                  <div class="flex items-center gap-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                    <button data-pin="${exp.id}" aria-label="Pin ${exp.title}" class="btn-pin-exp text-xs p-1 hover:text-primary">${exp.pinned ? '★' : '☆'}</button>
+                    <button data-start-rename="${exp.id}" aria-label="Rename ${exp.title}" class="btn-start-rename text-xs p-1 hover:text-primary">✎</button>
+                    <button data-delete="${exp.id}" aria-label="Delete ${exp.title}" class="btn-del-exp text-xs p-1 hover:text-destructive">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================================
+    // 8. EVENT BINDINGS (DELEGATED + DIRECT FOR 100% BUTTON RELIABILITY)
+    // ============================================================================
+    let globalListenersBound = false;
+
+    async function handleVisualizeSubmit() {
+      if ((!state.composerText.trim() && !state.composerImage) || state.isSubmitting) return;
+
+      state.isSubmitting = true;
+      const rawPrompt = state.composerText;
+      const rawImg = state.composerImage;
+      const newId = 'exp-' + Date.now();
+
+      const initialExp = {
+        id: newId,
+        title: rawPrompt.trim() ? rawPrompt.slice(0, 70) : "Experiment from image",
+        prompt_text: rawPrompt,
+        image_uri: rawImg,
+        status: 'processing',
+        category: 'chemistry',
+        aim: '', requirements: [], procedure: [], alternative_methods: [],
+        observation: '', conclusion: '', principle: '', search_query: '', videos: [],
+        illustration_url: null, finalized: false, pinned: false, due_date: null,
+        error: 'Understanding your experiment…',
+        created_date: new Date().toISOString()
+      };
+
+      state.setExperiments([initialExp, ...state.experiments]);
+      state.composerText = '';
+      state.composerImage = null;
+      state.composerImageSource = null;
+      state.isSubmitting = false;
+      state.navigate(`/experiment/${newId}`);
+
+      try {
+        const result = await generateAIExperimentReport(rawPrompt, rawImg, (msg) => {
+          const target = state.experiments.find(e => e.id === newId);
+          if (target) target.error = msg;
+          const statusEl = document.getElementById('processing-status-label');
+          if (statusEl) statusEl.textContent = msg;
+        });
+        state.setExperiments(state.experiments.map(e => e.id === newId ? { ...e, ...result, status: 'ready', error: null } : e));
+        showToast('Lab report & diagram synthesized!');
+      } catch (err) {
+        state.setExperiments(state.experiments.map(e => e.id === newId ? { ...e, status: 'failed', error: err.message || 'Please try again.' } : e));
+      }
+    }
+
+    async function handleSurpriseIdeasClick() {
+      if (state.loadingIdeas) return;
+      state.loadingIdeas = true;
+      render();
+
+      const apiKey = (state.geminiApiKey || "").trim();
+      let ideas = null;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetchWithRetry(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Suggest 3 short, fun, hands-on science or textile-engineering experiment ideas under 8 words each. Return ONLY valid JSON: { "ideas": ["idea 1", "idea 2", "idea 3"] }' }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+        const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (raw) {
+          const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+          if (Array.isArray(parsed.ideas) && parsed.ideas.length > 0) ideas = parsed.ideas.slice(0, 3);
+        }
+      } catch (e) {}
+
+      if (!ideas) {
+        await new Promise(r => setTimeout(r, 350));
+        const pool = [
+          "Tensile tear strength of wet vs dry denim",
+          "Waterproofing cotton canvas with beeswax",
+          "Enzymatic bio-polishing of cotton with cellulase",
+          "UV photo-bleaching of natural indigo dye",
+          "Thermal insulation of wool vs fleece knit",
+          "Bouncing egg dissolved in vinegar acid",
+          "Oobleck non-Newtonian fluid dynamics"
+        ];
+        ideas = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+      }
+
+      state.aiIdeas = ideas;
+      state.loadingIdeas = false;
+      render();
+    }
+
+    function bindGlobalEvents() {
+      if (globalListenersBound) return;
+      globalListenersBound = true;
+
+      // Delegated Click Handler for every button in the app
+      document.addEventListener('click', async (e) => {
+        const target = e.target;
+
+        // Theme Toggle
+        if (target.closest('#btn-toggle-theme')) {
+          state.setTheme(state.theme === 'dark' ? 'light' : 'dark');
+          showToast(`Switched to ${state.theme === 'dark' ? 'Dark' : 'Light'} mode`);
+          return;
+        }
+
+        // Auth View Switching & Demo Login
+        if (target.closest('#btn-to-register')) { state.authView = 'register'; state.authError = ''; render(); return; }
+        if (target.closest('#btn-to-forgot')) { state.authView = 'forgot'; state.authError = ''; render(); return; }
+        if (target.closest('#btn-to-login')) { state.authView = 'login'; state.authError = ''; render(); return; }
+        if (target.closest('#btn-demo-guest')) {
+          state.setUser({ email: 'student@lab.edu', name: 'Alex River', role: 'Student' });
+          showToast('Signed in as Demo Student');
+          return;
+        }
+
+        // Logout / Switch Account
+        if (target.closest('#btn-logout')) {
+          state.authView = 'login';
+          state.setUser(null);
+          return;
+        }
+
+        // Menu & History Drawers
+        if (target.closest('#btn-open-menu') || target.closest('#btn-open-ai-settings')) {
+          state.menuOpen = true;
+          render();
+          setTimeout(() => document.getElementById('gemini-key-input')?.focus(), 50);
+          return;
+        }
+        if (target.closest('#btn-close-menu')) { state.menuOpen = false; render(); return; }
+        if (target.closest('#btn-open-history')) { state.historyOpen = true; render(); return; }
+        if (target.closest('#btn-close-history')) { state.historyOpen = false; render(); return; }
+        if (target.closest('#drawer-backdrop')) { state.menuOpen = false; state.historyOpen = false; render(); return; }
+
+        // Top Navigation
+        if (target.closest('#btn-brand-home') || target.closest('#btn-back-notebook') || target.closest('#btn-404-home')) {
+          state.navigate('/');
+          return;
+        }
+        if (target.closest('#btn-header-contact')) {
+          state.navigate('/contact');
+          return;
+        }
+
+        const navCard = target.closest('.btn-nav-card');
+        if (navCard) {
+          const path = navCard.getAttribute('data-nav');
+          if (path) state.navigate(path);
+          return;
+        }
+
+        // Contact Copy Button
+        const copyBtn = target.closest('.btn-copy-contact');
+        if (copyBtn) {
+          const val = copyBtn.getAttribute('data-copy') || '';
+          const temp = document.createElement('textarea');
+          temp.value = val;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(`Copied ${val}`);
+          return;
+        }
+
+        // Template Use & Delete
+        const useTmplBtn = target.closest('.btn-use-tmpl');
+        if (useTmplBtn) {
+          const id = useTmplBtn.getAttribute('data-use-tmpl');
+          const tmpl = state.templates.find(t => t.id === id);
+          if (tmpl) {
+            state.composerText = tmpl.prompt_text || tmpl.name;
+            state.navigate('/');
+            showToast(`Loaded template: ${tmpl.name}`);
+          }
+          return;
+        }
+
+        const delTmplBtn = target.closest('.btn-delete-tmpl');
+        if (delTmplBtn) {
+          const id = delTmplBtn.getAttribute('data-tmpl-delete');
+          state.setTemplates(state.templates.filter(t => t.id !== id));
+          showToast('Template removed');
+          return;
+        }
+
+        // Quickstart & Topic Idea Pills
+        const qsBtn = target.closest('.btn-quickstart');
+        if (qsBtn) {
+          const prompt = qsBtn.getAttribute('data-prompt');
+          if (prompt) {
+            state.composerText = prompt;
+            render();
+            document.getElementById('composer-text')?.focus();
+          }
+          return;
+        }
+
+        // Multi-Modal Capture & Visualize
+        if (target.closest('#btn-pick-image')) { document.getElementById('file-picker')?.click(); return; }
+        if (target.closest('#btn-open-camera')) { openCameraModal(); return; }
+        if (target.closest('#btn-close-camera')) { closeCameraModal(); return; }
+        if (target.closest('#btn-snap-photo')) { snapCameraPhoto(); return; }
+        if (target.closest('#btn-take-screenshot')) { captureScreenshot(); return; }
+        if (target.closest('#btn-remove-image')) {
+          state.composerImage = null;
+          state.composerImageSource = null;
+          render();
+          return;
+        }
+        if (target.closest('#btn-visualize')) {
+          handleVisualizeSubmit();
+          return;
+        }
+        if (target.closest('#btn-surprise-ideas')) {
+          handleSurpriseIdeasClick();
+          return;
+        }
+
+        // History Drawer Filters & Row Actions
+        const filterBtn = target.closest('.btn-history-filter');
+        if (filterBtn) {
+          state.historyFilter = filterBtn.getAttribute('data-filter');
+          render();
+          return;
+        }
+
+        const pinBtn = target.closest('.btn-pin-exp');
+        if (pinBtn) {
+          const id = pinBtn.getAttribute('data-pin');
+          state.setExperiments(state.experiments.map(exp => exp.id === id ? { ...exp, pinned: !exp.pinned } : exp));
+          return;
+        }
+
+        const delExpBtn = target.closest('.btn-del-exp');
+        if (delExpBtn) {
+          const id = delExpBtn.getAttribute('data-delete');
+          state.setExperiments(state.experiments.filter(exp => exp.id !== id));
+          showToast('Deleted experiment');
+          return;
+        }
+
+        const startRenameBtn = target.closest('.btn-start-rename');
+        if (startRenameBtn) {
+          const id = startRenameBtn.getAttribute('data-start-rename');
+          const exp = state.experiments.find(item => item.id === id);
+          if (exp) {
+            state.editingId = id;
+            state.editTitle = exp.title;
+            render();
+          }
+          return;
+        }
+
+        if (target.closest('#btn-cancel-rename')) { state.editingId = null; render(); return; }
+        const saveRenameBtn = target.closest('.btn-save-rename');
+        if (saveRenameBtn) {
+          const id = saveRenameBtn.getAttribute('data-save-rename');
+          if (state.editTitle.trim()) {
+            state.setExperiments(state.experiments.map(item => item.id === id ? { ...item, title: state.editTitle.trim() } : item));
+          }
+          state.editingId = null;
+          render();
+          return;
+        }
+
+        // Report Page Actions
+        const currentExpId = state.currentPath.startsWith('/experiment/') ? state.currentPath.split('/experiment/')[1] : null;
+        const exp = currentExpId ? state.experiments.find(item => item.id === currentExpId) : null;
+
+        if (target.closest('#tab-2d-diagram')) { state.visualTab = 'diagram'; render(); return; }
+        if (target.closest('#tab-3d-model')) { state.visualTab = '3d'; render(); return; }
+        if (target.closest('#btn-reset-3d') && exp) {
+          init3DViewer('three-canvas-box', exp.category || 'chemistry');
+          return;
+        }
+
+        const refineChip = target.closest('.btn-refine-chip');
+        if (refineChip) {
+          state.refinePromptText = refineChip.getAttribute('data-refine-chip') || '';
+          const inp = document.getElementById('refine-prompt-input');
+          if (inp) { inp.value = state.refinePromptText; inp.focus(); }
+          return;
+        }
+
+        if (target.closest('#btn-apply-refine') && exp) {
+          if (!state.refinePromptText.trim() || state.isRefining) return;
+          state.isRefining = true;
+          render();
+          const refined = await refineExperimentReport(exp, state.refinePromptText.trim());
+          state.refinePromptText = '';
+          state.isRefining = false;
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, ...refined } : item));
+          showToast('Report updated with your edits!');
+          return;
+        }
+
+        if (target.closest('#btn-finalize') && exp) {
+          const updated = state.experiments.map(item => item.id === currentExpId ? { ...item, finalized: true } : item);
+          state.setExperiments(updated);
+          sendSlackNotification({ ...exp, finalized: true });
+          showToast('Experiment finalized!');
+          return;
+        }
+
+        if (target.closest('#btn-open-date')) { state.showDatePicker = true; render(); return; }
+        if (target.closest('#btn-cancel-date')) { state.showDatePicker = false; render(); return; }
+        if (target.closest('#btn-save-date') && exp) {
+          const val = document.getElementById('input-due-date')?.value;
+          if (val) {
+            state.showDatePicker = false;
+            state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, due_date: val } : item));
+            showToast('Deadline saved');
+          }
+          return;
+        }
+
+        if ((target.closest('#btn-export-pdf') || target.closest('#btn-export-pdf-graded')) && exp) {
+          generatePDF(exp);
+          return;
+        }
+
+        if (target.closest('#btn-save-template') && exp) {
+          const newTmpl = {
+            id: 'tmpl-' + Date.now(),
+            name: exp.title,
+            prompt_text: exp.prompt_text || exp.title,
+            requirements: exp.requirements || [],
+            procedure: exp.procedure || []
+          };
+          state.templateSaved = true;
+          state.setTemplates([newTmpl, ...state.templates]);
+          showToast('Saved to templates!');
+          return;
+        }
+
+        if (target.closest('#btn-toggle-rubric') && exp) {
+          const currentRubric = exp.rubric || { enabled: false, aim: 18, apparatus: 18, safety: 20, analysis: 17, conclusion: 18, feedback: '' };
+          const updatedRubric = { ...currentRubric, enabled: !currentRubric.enabled };
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, rubric: updatedRubric } : item));
+          return;
+        }
+
+        const getTable = () => exp?.data_table || {
+          unit: exp?.category === 'textile' ? 'mm' : 'units',
+          rows: [
+            { label: 'Trial Set A', t1: 12, t2: 14, t3: 13 },
+            { label: 'Trial Set B', t1: 24, t2: 26, t3: 25 }
+          ]
+        };
+
+        if (target.closest('#btn-add-table-row') && exp) {
+          const tbl = getTable();
+          const nextNum = tbl.rows.length + 1;
+          const newRows = [...tbl.rows, { label: `Point ${nextNum}`, t1: 0, t2: 0, t3: 0 }];
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, data_table: { ...tbl, rows: newRows } } : item));
+          return;
+        }
+
+        const delRowBtn = target.closest('.btn-del-table-row');
+        if (delRowBtn && exp) {
+          const rowIdx = Number(delRowBtn.getAttribute('data-del-row'));
+          const tbl = getTable();
+          const newRows = tbl.rows.filter((_, i) => i !== rowIdx);
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, data_table: { ...tbl, rows: newRows } } : item));
+          return;
+        }
+
+        if (target.closest('#btn-export-csv') && exp) {
+          exportExperimentCSV({ ...exp, data_table: getTable() });
+          return;
+        }
+
+        if (target.closest('#btn-refresh-videos') && exp) {
+          if (state.researchingVideos) return;
+          state.researchingVideos = true;
+          render();
+          const apiKey = (state.geminiApiKey || "").trim();
+          let newVideos = null;
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const res = await fetchWithRetry(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: `Find 2-3 real educational demonstration videos for the experiment "${exp.title}". Return ONLY valid JSON: { "videos": [{ "title": "...", "url": "https://www.youtube.com/results?search_query=...", "platform": "YouTube", "creator": "...", "summary": "..." }] }` }] }],
+                tools: [{ google_search: {} }],
+                generationConfig: { responseMimeType: "application/json" }
+              })
+            });
+            const raw = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (raw) {
+              const parsed = JSON.parse(raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim());
+              if (Array.isArray(parsed.videos) && parsed.videos.length > 0) newVideos = parsed.videos;
+            }
+          } catch (err) {}
+
+          if (!newVideos) {
+            const q = encodeURIComponent(exp.search_query || exp.title);
+            newVideos = [
+              {
+                title: `${exp.title} — Laboratory Demonstration`,
+                url: `https://www.youtube.com/results?search_query=${q}`,
+                platform: 'YouTube',
+                creator: 'Science Lab Archive',
+                summary: 'Verified procedural demonstration and experimental setup.'
+              },
+              {
+                title: `${exp.title} — Detailed Breakdown`,
+                url: `https://www.youtube.com/results?search_query=${q}+explained`,
+                platform: 'YouTube',
+                creator: 'STEM Studio',
+                summary: 'Visual analysis of underlying equations and results.'
+              }
+            ];
+          }
+          state.researchingVideos = false;
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, videos: newVideos } : item));
+          showToast('Updated demonstration video links');
+          return;
+        }
+      });
+
+      // Delegated Input & Change Handlers
+      document.addEventListener('input', (e) => {
+        const target = e.target;
+        if (target.id === 'composer-text') {
+          state.composerText = target.value;
+          const submitBtn = document.getElementById('btn-visualize');
+          if (submitBtn) {
+            const canSubmit = state.composerText.trim().length > 0 || Boolean(state.composerImage);
+            submitBtn.disabled = !canSubmit;
+            submitBtn.classList.toggle('opacity-40', !canSubmit);
+            submitBtn.classList.toggle('cursor-not-allowed', !canSubmit);
+          }
+        } else if (target.id === 'refine-prompt-input') {
+          state.refinePromptText = target.value;
+        } else if (target.id === 'drawer-search-input') {
+          state.historySearch = target.value;
+          render();
+          const el = document.getElementById('drawer-search-input');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        } else if (target.id === 'history-page-search') {
+          state.pageHistorySearch = target.value;
+          render();
+          const el = document.getElementById('history-page-search');
+          if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+        } else if (target.id === 'inline-rename-input') {
+          state.editTitle = target.value;
+        } else if (target.id === 'slack-url-input') {
+          state.setSlackWebhook(target.value);
+        } else if (target.id === 'gemini-key-input') {
+          state.setGeminiApiKey(target.value);
+        } else if (target.id === 'input-rubric-feedback') {
+          const currentExpId = state.currentPath.startsWith('/experiment/') ? state.currentPath.split('/experiment/')[1] : null;
+          if (currentExpId) {
+            const updated = state.experiments.map(item => {
+              if (item.id !== currentExpId) return item;
+              const currentRubric = item.rubric || { enabled: true, aim: 18, apparatus: 18, safety: 20, analysis: 17, conclusion: 18, feedback: '' };
+              return { ...item, rubric: { ...currentRubric, feedback: target.value } };
+            });
+            state.experiments = updated;
+            state.save('specimen_experiments', updated);
+          }
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.id === 'file-picker') {
+          const file = target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              state.composerImage = reader.result;
+              state.composerImageSource = 'upload';
+              render();
+            };
+            reader.readAsDataURL(file);
+          }
+          return;
+        }
+
+        if (target.id === 'select-weave-pattern') {
+          state.weavePattern = target.value;
+          render();
+          return;
+        }
+
+        const currentExpId = state.currentPath.startsWith('/experiment/') ? state.currentPath.split('/experiment/')[1] : null;
+        if (!currentExpId) return;
+        const exp = state.experiments.find(item => item.id === currentExpId);
+        if (!exp) return;
+
+        if (target.classList.contains('input-rubric-score')) {
+          const key = target.getAttribute('data-rubric-key');
+          const val = Math.max(0, Math.min(20, Number(target.value) || 0));
+          const currentRubric = exp.rubric || { enabled: true, aim: 18, apparatus: 18, safety: 20, analysis: 17, conclusion: 18, feedback: '' };
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, rubric: { ...currentRubric, [key]: val } } : item));
+          return;
+        }
+
+        const getTable = () => exp.data_table || {
+          unit: exp.category === 'textile' ? 'mm' : 'units',
+          rows: [
+            { label: 'Trial Set A', t1: 12, t2: 14, t3: 13 },
+            { label: 'Trial Set B', t1: 24, t2: 26, t3: 25 }
+          ]
+        };
+
+        if (target.id === 'input-table-unit') {
+          const tbl = getTable();
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, data_table: { ...tbl, unit: target.value || 'units' } } : item));
+          return;
+        }
+
+        if (target.classList.contains('input-data-cell')) {
+          const rowIdx = Number(target.getAttribute('data-row'));
+          const field = target.getAttribute('data-field');
+          const tbl = getTable();
+          const newRows = tbl.rows.map((r, i) => i === rowIdx ? { ...r, [field]: field === 'label' ? target.value : (Number(target.value) || 0) } : r);
+          state.setExperiments(state.experiments.map(item => item.id === currentExpId ? { ...item, data_table: { ...tbl, rows: newRows } } : item));
+          return;
+        }
+      });
+
+      // Delegated Form Submissions (Auth & Contact)
+      document.addEventListener('submit', (e) => {
+        const form = e.target;
+        if (form.id === 'auth-form') {
+          e.preventDefault();
+          const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
+          const pass = document.getElementById('auth-pass')?.value || '';
+          const nameInput = (document.getElementById('auth-name')?.value || '').trim();
+          const roleInput = document.getElementById('auth-role')?.value || 'Student';
+
+          if (state.authView === 'register') {
+            if (!email || !pass || !nameInput) {
+              state.authError = 'Please complete all registration fields.';
+              render();
+              return;
+            }
+            const exists = state.accounts.find(a => a.email.toLowerCase() === email);
+            if (exists) {
+              state.authError = 'An account with this email already exists. Please sign in.';
+              render();
+              return;
+            }
+            const newAccount = { email, password: pass, name: nameInput, role: roleInput };
+            state.saveAccounts([...state.accounts, newAccount]);
+            state.setUser({ email, name: nameInput, role: roleInput });
+            showToast(`Welcome to Specimen, ${nameInput}!`);
+          } else if (state.authView === 'forgot') {
+            const exists = state.accounts.find(a => a.email.toLowerCase() === email);
+            if (!exists) {
+              state.authError = 'No account found with that email address.';
+              render();
+              return;
+            }
+            state.authError = '';
+            state.authView = 'reset';
+            render();
+            showToast('Email verified! Enter your new password.');
+          } else if (state.authView === 'reset') {
+            state.saveAccounts(state.accounts.map(a => a.email.toLowerCase() === email ? { ...a, password: pass } : a));
+            state.authError = '';
+            state.authView = 'login';
+            render();
+            showToast('Password updated! Please sign in.');
+          } else {
+            // Login
+            const found = state.accounts.find(a => a.email.toLowerCase() === email);
+            if (found && found.password !== pass) {
+              state.authError = 'Incorrect password for this account.';
+              render();
+              return;
+            }
+            const userObj = found
+              ? { email: found.email, name: found.name, role: found.role || 'Student' }
+              : { email, name: email.split('@')[0], role: 'Student' };
+            state.setUser(userObj);
+            showToast(`Signed in as ${userObj.name}`);
+          }
+          return;
+        }
+
+        if (form.id === 'contact-message-form') {
+          e.preventDefault();
+          const sender = document.getElementById('contact-sender-name')?.value || 'Student';
+          const topic = document.getElementById('contact-topic')?.value || 'Specimen Inquiry';
+          const body = document.getElementById('contact-body')?.value || '';
+          const mailto = `mailto:kelelegnkasahun25@gmail.com?subject=${encodeURIComponent(`[Specimen] ${topic} — from ${sender}`)}&body=${encodeURIComponent(body)}`;
+          window.open(mailto, '_blank');
+          showToast('Opening mail client for Kelelegn Kasahun…');
+        }
+      });
+    }
+
+    // ============================================================================
+    // 9. MASTER RENDER LOOP
+    // ============================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      if (!state.user) {
+        app.innerHTML = renderAuthScreen();
+        bindGlobalEvents();
+        return;
+      }
+
+      let mainContent = '';
+      let activeExp = null;
+
+      if (state.currentPath === '/') {
+        mainContent = renderHomeScreen();
+      } else if (state.currentPath === '/history') {
+        mainContent = renderHistoryPage();
+      } else if (state.currentPath === '/templates') {
+        mainContent = renderTemplatesPage();
+      } else if (state.currentPath === '/contact') {
+        mainContent = renderContactPage();
+      } else if (state.currentPath.startsWith('/experiment/')) {
+        const id = state.currentPath.split('/experiment/')[1];
+        activeExp = state.experiments.find(e => e.id === id);
+        mainContent = renderExperimentReportPage(id);
+      } else {
+        mainContent = `
+          <div class="text-center py-20 space-y-4">
+            <h1 class="font-mono text-6xl font-bold text-primary">404</h1>
+            <p class="font-mono text-sm text-muted-foreground">Experiment route not found.</p>
+            <button id="btn-404-home" class="bg-primary text-primary-foreground px-6 py-2.5 rounded-full font-mono text-xs font-semibold">Return Home</button>
+          </div>
+        `;
+      }
+
+      app.innerHTML = `
+        ${renderHeader()}
+        ${state.menuOpen ? renderMenuDrawer() : ''}
+        ${state.historyOpen ? renderHistoryDrawer() : ''}
+        <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 flex-1">
+          ${mainContent}
+        </main>
+      `;
+
+      bindGlobalEvents();
+
+      // Initialize Three.js 3D Viewer if active on report page
+      if (activeExp && state.visualTab === '3d' && activeExp.status !== 'processing') {
+        init3DViewer('three-canvas-box', activeExp.category || 'chemistry');
+      }
+
+      // Render QR Code Lab Pass on report page
+      if (activeExp && activeExp.status !== 'processing' && typeof QRCode !== 'undefined') {
+        const qrContainer = document.getElementById('report-qr-box');
+        if (qrContainer) {
+          qrContainer.innerHTML = '';
+          const shareLink = `${window.location.origin || 'https://specimen.studio'}/?exp=${encodeURIComponent(activeExp.id)}`;
+          new QRCode(qrContainer, { text: shareLink, width: 66, height: 66, correctLevel: QRCode.CorrectLevel.M });
+        }
+      }
+    }
+
+    // Boot application on window load
+    window.addEventListener('load', () => {
+      const params = new URLSearchParams(window.location.search);
+      const sharedExpId = params.get('exp');
+      if (sharedExpId && state.experiments.some(e => e.id === sharedExpId)) {
+        state.currentPath = `/experiment/${sharedExpId}`;
+      }
+      render();
+    });
+  </script>
+</head>
+<body class="bg-background text-foreground font-sans antialiased selection:bg-primary/30 selection:text-primary min-h-screen flex flex-col">
+  <div id="app" class="flex-1 flex flex-col"></div>
+
+  <!-- Camera Capture Modal -->
+  <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-border rounded-3xl p-5 max-w-md w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-xs uppercase tracking-widest text-primary font-bold">Lab Camera Capture</span>
+        <button id="btn-close-camera" type="button" aria-label="Close camera" class="w-8 h-8 rounded-full hover:bg-secondary flex items-center justify-center text-muted-foreground">✕</button>
+      </div>
+      <div class="aspect-video bg-background rounded-2xl overflow-hidden border border-border">
+        <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
+      </div>
+      <button id="btn-snap-photo" type="button" class="w-full bg-primary text-primary-foreground py-3 rounded-full font-mono text-xs font-semibold hover:opacity-90">
+        📷 Capture & Attach Photo
+      </button>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Message Box -->
+  <div id="toast-box" class="hidden fixed bottom-6 right-6 z-50 bg-card border border-primary/50 text-foreground px-4 py-3 rounded-2xl shadow-xl font-mono text-xs flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-primary"></span>
+    <span id="toast-msg"></span>
+  </div>
+</body>
+</html>
