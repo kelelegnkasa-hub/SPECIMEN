@@ -154,6 +154,17 @@
   <!-- QRCode.js for Lab Sheet Sharing & PDF Embedding -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
+  <!-- Supabase client: replace the two placeholders below before deployment -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SPECIMEN_SUPABASE_URL = 'https://kpicghdmmtxyfmnhkont.supabase.co';
+    const SPECIMEN_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WZoyZPxTl5rl0yLuu0rQoQ_oiBLJPkd';
+    const specimenSupabase = window.supabase.createClient(
+      SPECIMEN_SUPABASE_URL,
+      SPECIMEN_SUPABASE_PUBLISHABLE_KEY
+    );
+  </script>
+
   <script>
     // ============================================================================
     // 1. SEED DATA & INITIAL TEMPLATES (TEXTILE + CORE SCIENCE)
@@ -346,11 +357,8 @@
     class AppState {
       constructor() {
         this.theme = this.load('specimen_theme', 'dark');
-        this.user = this.load('specimen_user', { email: 'student@lab.edu', name: 'Alex River', role: 'Student' });
-        this.accounts = this.load('specimen_accounts', [
-          { email: 'student@lab.edu', password: 'password123', name: 'Alex River', role: 'Student' },
-          { email: 'teacher@lab.edu', password: 'password123', name: 'Dr. Selam Tadesse', role: 'Teacher' }
-        ]);
+        this.user = null; // Authentication is verified by Supabase; never trust a localStorage session.
+        this.accounts = []; // Passwords are managed only by Supabase Auth.
         this.slackWebhook = this.load('specimen_slack', '');
         this.geminiApiKey = this.load('specimen_gemini_key', '');
         this.experiments = this.load('specimen_experiments', INITIAL_EXPERIMENTS);
@@ -1444,18 +1452,11 @@ User Edit Prompt: """${editInstruction}"""`;
                   <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Full Name</label>
                   <input type="text" id="auth-name" placeholder="e.g. Kelelegn Kasahun" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                 </div>
-                <div>
-                  <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Role</label>
-                  <select id="auth-role" class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
-                    <option value="Student">Student</option>
-                    <option value="Teacher">Teacher / Instructor</option>
-                  </select>
-                </div>
               ` : ''}
 
               <div>
                 <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">Email Address</label>
-                <input type="email" id="auth-email" value="student@lab.edu" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                <input type="email" id="auth-email" placeholder="you@example.com" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
               </div>
 
               ${view !== 'forgot' ? `
@@ -1463,7 +1464,7 @@ User Edit Prompt: """${editInstruction}"""`;
                   <label class="block text-xs font-mono tracking-widest text-muted-foreground uppercase mb-1">
                     ${view === 'reset' ? 'New Password' : 'Password'}
                   </label>
-                  <input type="password" id="auth-pass" value="password123" required class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
+                  <input type="password" id="auth-pass" placeholder="Enter your password" required minlength="6" class="w-full bg-background border border-input rounded-xl px-4 py-2.5 text-sm font-sans text-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
                 </div>
               ` : ''}
 
@@ -1474,7 +1475,6 @@ User Edit Prompt: """${editInstruction}"""`;
               <div class="flex flex-col gap-2 pt-4 border-t border-border text-center text-xs text-muted-foreground">
                 ${view === 'login' ? `
                   <button type="button" id="btn-to-forgot" class="hover:text-primary font-mono">Forgot password?</button>
-                  <button type="button" id="btn-demo-guest" class="hover:text-primary font-mono text-[11px]">Continue instantly as Demo Student</button>
                 ` : `
                   <button type="button" id="btn-to-login" class="hover:text-primary font-mono">← Back to Sign In</button>
                 `}
@@ -2655,16 +2655,15 @@ User Edit Prompt: """${editInstruction}"""`;
         if (target.closest('#btn-to-register')) { state.authView = 'register'; state.authError = ''; render(); return; }
         if (target.closest('#btn-to-forgot')) { state.authView = 'forgot'; state.authError = ''; render(); return; }
         if (target.closest('#btn-to-login')) { state.authView = 'login'; state.authError = ''; render(); return; }
-        if (target.closest('#btn-demo-guest')) {
-          state.setUser({ email: 'student@lab.edu', name: 'Alex River', role: 'Student' });
-          showToast('Signed in as Demo Student');
-          return;
-        }
-
         // Logout / Switch Account
         if (target.closest('#btn-logout')) {
-          state.authView = 'login';
-          state.setUser(null);
+          try {
+            const { error } = await specimenSupabase.auth.signOut();
+            if (error) throw error;
+            state.authView = 'login';
+            state.setUser(null);
+            showToast('Signed out successfully.');
+          } catch (err) { showToast(err.message || 'Could not sign out.'); }
           return;
         }
 
@@ -3073,61 +3072,62 @@ User Edit Prompt: """${editInstruction}"""`;
       });
 
       // Delegated Form Submissions (Auth & Contact)
-      document.addEventListener('submit', (e) => {
+      document.addEventListener('submit', async (e) => {
         const form = e.target;
         if (form.id === 'auth-form') {
           e.preventDefault();
           const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
           const pass = document.getElementById('auth-pass')?.value || '';
           const nameInput = (document.getElementById('auth-name')?.value || '').trim();
-          const roleInput = document.getElementById('auth-role')?.value || 'Student';
-
-          if (state.authView === 'register') {
-            if (!email || !pass || !nameInput) {
-              state.authError = 'Please complete all registration fields.';
+          const submitButton = form.querySelector('button[type="submit"]');
+          if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Please wait…'; }
+          try {
+            if (!email) throw new Error('Enter your email address.');
+            if (state.authView === 'register') {
+              if (!nameInput) throw new Error('Enter your full name.');
+              if (pass.length < 6) throw new Error('Password must be at least 6 characters.');
+              const { data, error } = await specimenSupabase.auth.signUp({
+                email,
+                password: pass,
+                options: { data: { full_name: nameInput } }
+              });
+              if (error) throw error;
+              if (data.session) {
+                await specimenLoadAuthenticatedUser(data.user);
+                showToast(`Welcome to SPECIMEN, ${nameInput}!`);
+              } else {
+                state.authView = 'login';
+                state.authError = '';
+                render();
+                showToast('Account created. Check your email to confirm, then sign in.');
+              }
+            } else if (state.authView === 'forgot') {
+              const { error } = await specimenSupabase.auth.resetPasswordForEmail(email, {
+                redirectTo: window.location.origin + window.location.pathname
+              });
+              if (error) throw error;
+              state.authView = 'login';
+              state.authError = '';
               render();
-              return;
-            }
-            const exists = state.accounts.find(a => a.email.toLowerCase() === email);
-            if (exists) {
-              state.authError = 'An account with this email already exists. Please sign in.';
+              showToast('Password reset link sent. Check your email.');
+            } else if (state.authView === 'reset') {
+              if (pass.length < 6) throw new Error('Password must be at least 6 characters.');
+              const { error } = await specimenSupabase.auth.updateUser({ password: pass });
+              if (error) throw error;
+              state.authView = 'login';
+              state.authError = '';
               render();
-              return;
+              showToast('Password updated. Please sign in again.');
+            } else {
+              if (!pass) throw new Error('Enter your password.');
+              const { data, error } = await specimenSupabase.auth.signInWithPassword({ email, password: pass });
+              if (error) throw error;
+              await specimenLoadAuthenticatedUser(data.user);
+              showToast(`Signed in as ${state.user?.name || email}`);
             }
-            const newAccount = { email, password: pass, name: nameInput, role: roleInput };
-            state.saveAccounts([...state.accounts, newAccount]);
-            state.setUser({ email, name: nameInput, role: roleInput });
-            showToast(`Welcome to Specimen, ${nameInput}!`);
-          } else if (state.authView === 'forgot') {
-            const exists = state.accounts.find(a => a.email.toLowerCase() === email);
-            if (!exists) {
-              state.authError = 'No account found with that email address.';
-              render();
-              return;
-            }
-            state.authError = '';
-            state.authView = 'reset';
+          } catch (err) {
+            state.authError = err.message || 'Authentication failed. Please try again.';
             render();
-            showToast('Email verified! Enter your new password.');
-          } else if (state.authView === 'reset') {
-            state.saveAccounts(state.accounts.map(a => a.email.toLowerCase() === email ? { ...a, password: pass } : a));
-            state.authError = '';
-            state.authView = 'login';
-            render();
-            showToast('Password updated! Please sign in.');
-          } else {
-            // Login
-            const found = state.accounts.find(a => a.email.toLowerCase() === email);
-            if (found && found.password !== pass) {
-              state.authError = 'Incorrect password for this account.';
-              render();
-              return;
-            }
-            const userObj = found
-              ? { email: found.email, name: found.name, role: found.role || 'Student' }
-              : { email, name: email.split('@')[0], role: 'Student' };
-            state.setUser(userObj);
-            showToast(`Signed in as ${userObj.name}`);
           }
           return;
         }
@@ -3209,8 +3209,45 @@ User Edit Prompt: """${editInstruction}"""`;
       }
     }
 
-    // Boot application on window load
-    window.addEventListener('load', () => {
+    // Load the authenticated Supabase user and their database profile.
+    async function specimenLoadAuthenticatedUser(authUser) {
+      if (!authUser) { state.setUser(null); return; }
+      let profile = null;
+      const { data, error } = await specimenSupabase
+        .from('profiles')
+        .select('id, full_name, role')
+        .eq('id', authUser.id)
+        .maybeSingle();
+      if (error) console.warn('Could not load profile:', error.message);
+      profile = data;
+      const role = String(profile?.role || 'student').toLowerCase();
+      state.setUser({
+        id: authUser.id,
+        email: authUser.email,
+        name: profile?.full_name || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'Student',
+        role: role === 'admin' ? 'Admin' : role === 'teacher' ? 'Teacher' : 'Student'
+      });
+    }
+
+    // Boot application using the Supabase session, never a locally cached demo account.
+    window.addEventListener('load', async () => {
+      try {
+        if (SPECIMEN_SUPABASE_PUBLISHABLE_KEY === 'PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE') {
+          state.authError = 'Add your Supabase publishable key in the SPECIMEN setup section of index.html.';
+        } else {
+          const { data: { session } } = await specimenSupabase.auth.getSession();
+          if (session?.user) await specimenLoadAuthenticatedUser(session.user);
+          specimenSupabase.auth.onAuthStateChange((event, session) => {
+            if (event === 'PASSWORD_RECOVERY') {
+              state.authView = 'reset';
+              state.authError = '';
+              render();
+            } else if (!session?.user && state.user) {
+              state.setUser(null);
+            }
+          });
+        }
+      } catch (err) { console.error('Supabase startup error:', err); }
       const params = new URLSearchParams(window.location.search);
       const sharedExpId = params.get('exp');
       if (sharedExpId && state.experiments.some(e => e.id === sharedExpId)) {
